@@ -52,6 +52,7 @@ var _confirm_end := 0
 var fx: BFx
 var _fed_version := -1
 var menu_btn: TapArea
+var type_btn: TapArea
 var speed_btn: TapArea
 var auto_btn: TapArea
 var auto_play := false              # 자동: 내 차례도 AI 가 둔다 (AI 연습)
@@ -217,6 +218,9 @@ func _build_static() -> void:
 	menu_btn = UI.button("메뉴", 20)
 	menu_btn.tapped.connect(open_menu)
 	hud.add_child(menu_btn)
+	type_btn = UI.button("상성", 20)
+	type_btn.tapped.connect(open_matchup)
+	hud.add_child(type_btn)
 	speed_btn = UI.button("AI", 20)
 	speed_btn.tapped.connect(func(): Net.cycle_ai_speed())
 	hud.add_child(speed_btn)
@@ -592,6 +596,9 @@ func _place_hud(v: Dictionary, me: Dictionary, opp: Dictionary) -> void:
 	var mw: float = menu_btn.get_combined_minimum_size().x
 	menu_btn.position = Vector2(right - mw, by + 6)
 	right = menu_btn.position.x - 8
+	var tw: float = type_btn.get_combined_minimum_size().x
+	type_btn.position = Vector2(right - tw, by + 6)
+	right = type_btn.position.x - 8
 	var solo := Net.solo
 	speed_btn.visible = solo
 	auto_btn.visible = solo
@@ -1554,6 +1561,144 @@ func open_log() -> void:
 		lines.add_child(lab)
 	col.add_child(sc)
 	menu.set_meta("log_lines", lines.get_child_count())
+
+# ───────────────────────── 상성 ─────────────────────────
+
+## 필드의 포켓몬 (배틀 먼저, 벤치 순서) → [{name, type, weak, resist, active}]
+func _matchup_side(p: Dictionary) -> Array:
+	var out: Array = []
+	var list: Array = []
+	if p.get("active") != null:
+		list.append([p.active, true])
+	for b in p.get("bench", []):
+		list.append([b, false])
+	for it in list:
+		var st: Array = it[0].get("stack", [])
+		if st.is_empty():
+			continue
+		var code := str(st[st.size() - 1].code)
+		var pk = BData.card(code).get("pokemon")
+		if not (pk is Dictionary):
+			continue
+		out.append({
+			"name": BData.name_of(code), "type": str(pk.get("type", "")),
+			"weak": str(pk.weak) if pk.get("weak") != null else "",
+			"resist": str(pk.resist) if pk.get("resist") != null else "",
+			"active": it[1],
+		})
+	return out
+
+## 공격하는 쪽 타입 → 받는 쪽: 2 = 약점(×2), -1 = 저항(−30), 0 = 보통 (엔진 core.ts 와 같은 규칙)
+static func matchup_of(atk_type: String, def: Dictionary) -> int:
+	if atk_type == "":
+		return 0
+	if str(def.weak) == atk_type:
+		return 2
+	if str(def.resist) == atk_type:
+		return -1
+	return 0
+
+func _matchup_head(pk: Dictionary, w: float) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	v.custom_minimum_size = Vector2(w, 0)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 6)
+	var chip := UI.label(" %s " % BData.TYPE_SHORT.get(pk.type, pk.type), 18, Color.WHITE if pk.type not in ["L", "C", "M"] else Color.BLACK)
+	chip.add_theme_stylebox_override("normal", UI.box(BData.TYPE_COLOR.get(pk.type, Color.GRAY), 8))
+	top.add_child(chip)
+	if pk.active:
+		top.add_child(UI.label("배틀", 16, UI.ACCENT))
+	v.add_child(top)
+	var nl := UI.label(str(pk.name), 18, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, true)
+	nl.custom_minimum_size = Vector2(w, 0)
+	v.add_child(nl)
+	var wr: Array = []
+	if pk.weak != "":
+		wr.append("약 " + str(BData.TYPE_SHORT.get(pk.weak, pk.weak)))
+	if pk.resist != "":
+		wr.append("저 " + str(BData.TYPE_SHORT.get(pk.resist, pk.resist)))
+	v.add_child(UI.label(" · ".join(wr) if not wr.is_empty() else "약점 없음", 16, UI.TEXT_DIM))
+	return v
+
+## 칸 하나: 위 줄 = 내가 칠 때, 아래 줄 = 상대가 칠 때
+func _matchup_cell(mine: Dictionary, opp: Dictionary, w: float) -> Control:
+	var give := matchup_of(mine.type, opp)
+	var take := matchup_of(opp.type, mine)
+	var bg := UI.BG_DEEP
+	if give == 2 and take != 2:
+		bg = Color(UI.GOOD, 0.22)
+	elif take == 2 and give != 2:
+		bg = Color(UI.BAD, 0.22)
+	elif give == 2 and take == 2:
+		bg = Color(UI.WARN, 0.22)
+	var both_active: bool = mine.active and opp.active
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", UI.box(bg, 10, 3 if both_active else 0, UI.ACCENT))
+	pc.custom_minimum_size = Vector2(w, 0)
+	pc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var mm := UI.margin(6)
+	pc.add_child(mm)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	mm.add_child(v)
+	# 보통인 줄은 빼서 눈에 띄는 것(약점·저항)만 남김
+	var txt := {2: "×2", -1: "−30"}
+	if give != 0:
+		v.add_child(UI.label("공격 " + txt[give], 19, UI.GOOD if give == 2 else UI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	if take != 0:
+		v.add_child(UI.label("받음 " + txt[take], 19, UI.BAD if take == 2 else UI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	if give == 0 and take == 0:
+		v.add_child(UI.label("보통", 17, Color(UI.TEXT_DIM, 0.6), HORIZONTAL_ALIGNMENT_CENTER))
+	pc.set_meta("matchup", [give, take])
+	return pc
+
+## 상단 [상성]: 내 포켓몬(줄) × 상대 포켓몬(칸) 약점·저항 표. 약점·저항은 배틀 포켓몬에게 기술로 줄 때만 적용
+func open_matchup() -> void:
+	var col := _sheet_panel("상성")
+	var mine := _matchup_side(_me())
+	var opp := _matchup_side(_opp())
+	if mine.is_empty() or opp.is_empty():
+		col.add_child(UI.label("아직 필드에 포켓몬이 없습니다.", 22, UI.TEXT_DIM))
+		menu.set_meta("matchup_cells", 0)
+		return
+	# 지금 배틀끼리 한 줄 요약
+	if mine[0].active and opp[0].active:
+		var g := matchup_of(mine[0].type, opp[0])
+		var t := matchup_of(opp[0].type, mine[0])
+		var parts: Array = []
+		parts.append("내 공격 " + ("약점 ×2" if g == 2 else ("저항 −30" if g == -1 else "보통")))
+		parts.append("상대 공격 " + ("약점 ×2" if t == 2 else ("저항 −30" if t == -1 else "보통")))
+		var sl := UI.label("배틀끼리: " + " · ".join(parts), 22, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, true)
+		col.add_child(sl)
+	col.add_child(UI.label("공격 = 내 포켓몬이 칠 때, 받음 = 상대가 칠 때. 약점·저항은 배틀 포켓몬에게만 적용됩니다.", 17, UI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var inner := size.x - 32 - 36
+	var head_w := clampf(inner * 0.24, 110.0, 200.0)
+	var cell_w := floorf((inner - head_w - 6 * opp.size()) / opp.size())
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(0, minf(size.y * 0.62, 100.0 + 90.0 * mine.size()))
+	var grid := GridContainer.new()
+	grid.columns = opp.size() + 1
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	sc.add_child(grid)
+	var corner := VBoxContainer.new()
+	corner.custom_minimum_size = Vector2(head_w, 0)
+	corner.add_child(UI.label("가로: 상대", 18, UI.TEXT_DIM))
+	corner.add_child(UI.label("세로: 나", 18, UI.TEXT_DIM))
+	grid.add_child(corner)
+	for o in opp:
+		grid.add_child(_matchup_head(o, cell_w))
+	var n := 0
+	for m in mine:
+		grid.add_child(_matchup_head(m, head_w))
+		for o in opp:
+			grid.add_child(_matchup_cell(m, o, cell_w))
+			n += 1
+	col.add_child(sc)
+	menu.set_meta("matchup_cells", n)
 
 # ───────────────────────── 자동 진행 (AI 연습) ─────────────────────────
 

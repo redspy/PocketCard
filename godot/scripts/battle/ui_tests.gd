@@ -565,6 +565,16 @@ static func run_menu(host: Node) -> Array:
 		await _frames(host, 2)
 	if s.menu != null:
 		fails.append("메뉴가 안 닫힘")
+	# 상성: 상단 [상성] → 내 포켓몬 × 상대 포켓몬 표
+	s.type_btn.tapped.emit()
+	await _frames(host, 2)
+	if s.menu == null:
+		fails.append("상성 창이 안 열림")
+	else:
+		if int(s.menu.get_meta("matchup_cells", -1)) < 1:
+			fails.append("상성 표 칸이 없음")
+		s.close_menu()
+		await _frames(host, 2)
 	# 항복: 한 번 누르면 확인 문구, 두 번째에 항복
 	s.open_menu()
 	await _frames(host, 2)
