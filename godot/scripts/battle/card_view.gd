@@ -61,9 +61,10 @@ static func _apply(t: Texture2D, ref: WeakRef, want: String, only_if_empty: bool
 		return
 	me._img.texture = t
 
-## 강조: "target" = 놓을 수 있는 곳(HILITE 틀 맥동), "pick" = 고른 것(굵은 틀), "ready" = 지금 쓸 수 있음(가는 초록 틀),
+## 강조: "target" = 놓을 수 있는 곳(HILITE 노랑 틀 맥동), "pick" = 고른 것(PICKED 초록 굵은 틀 + 오른쪽 위 체크), "ready" = 지금 쓸 수 있음(가는 초록 틀),
 ## "dim" = 흐리게, "" = 보통
 var _mark_kind := ""
+var _check: Label                # 고른 카드 오른쪽 위 체크 표시
 
 func set_mark(kind: String) -> void:
 	_mark_kind = kind
@@ -86,10 +87,14 @@ func set_mark(kind: String) -> void:
 			sb.bg_color = Color(0, 0, 0, 0)
 			sb.border_color = READY_COLOR
 			sb.set_border_width_all(3)
-		else:
-			sb.bg_color = Color(UI.HILITE, 0.12 if kind == "target" else 0.18)
+		elif kind == "target":
+			sb.bg_color = Color(UI.HILITE, 0.12)
 			sb.border_color = UI.HILITE
-			sb.set_border_width_all(5 if kind == "target" else 8)
+			sb.set_border_width_all(5)
+		else:
+			sb.bg_color = Color(UI.PICKED, 0.28)
+			sb.border_color = UI.PICKED
+			sb.set_border_width_all(8)
 		sb.set_corner_radius_all(12)
 		_frame.add_theme_stylebox_override("panel", sb)
 		_frame.visible = true
@@ -100,6 +105,38 @@ func set_mark(kind: String) -> void:
 			_glow_tw.tween_property(_frame, "modulate:a", 1.0, 0.45)
 	elif _frame:
 		_frame.visible = false
+	_show_check(kind == "pick")
+
+func _show_check(on: bool) -> void:
+	if not on:
+		if _check:
+			_check.visible = false
+		return
+	if _check == null:
+		_check = Label.new()
+		_check.text = "✔"
+		_check.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_check.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_check.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_check.add_theme_color_override("font_color", Color.WHITE)
+		_check.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+		_check.add_theme_constant_override("outline_size", 4)
+		add_child(_check)
+		resized.connect(func():
+			if _check.visible:
+				_show_check(true))
+	var d := clampf(size.x * 0.3, 26.0, 52.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UI.PICKED
+	sb.set_corner_radius_all(int(d / 2))
+	sb.border_color = Color.WHITE
+	sb.set_border_width_all(2)
+	_check.add_theme_stylebox_override("normal", sb)
+	_check.add_theme_font_size_override("font_size", int(d * 0.62))
+	_check.size = Vector2(d, d)
+	_check.position = Vector2(-d * 0.2, -d * 0.2)   # 왼쪽 위: 손패처럼 오른쪽 카드가 겹쳐도 가리지 않게
+	_check.visible = true
+	move_child(_check, -1)
 
 const READY_COLOR := Color(0.2, 0.74, 0.4)
 

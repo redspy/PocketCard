@@ -29,7 +29,8 @@ static var ON_ACCENT := Color.WHITE       # 주 버튼 글자
 static var TEXT := Color("#182b3b")
 static var TEXT_DIM := Color("#4b6068")
 static var FIELD := Color("#e0eee7")      # 대전 탁자
-static var HILITE := Color("#e39a12")     # 대전: 놓을 수 있는 곳·고른 것 (카드 그림 위에서도 보이게 따뜻한 색)
+static var HILITE := Color("#e39a12")     # 대전: 놓을 수 있는 곳·고를 수 있는 것 (카드 그림 위에서도 보이게 따뜻한 색)
+static var PICKED := Color("#12a150")     # 대전: 고른 것 (고를 수 있는 노랑·카드 뒷면 파랑과 확실히 다른 초록 + 체크 표시)
 static var GOOD := Color("#2e9d5b")
 static var BAD := Color("#c4473f")
 static var WARN := Color("#a8620a")
@@ -42,12 +43,12 @@ static var SHADOW := Color(0.09, 0.17, 0.23, 0.16)
 const _LIGHT := {
 	"BG": "#f8f6f0", "BG_DEEP": "#edf2ee", "PANEL": "#ffffff", "PANEL_HI": "#e7f2ed", "LINE": "#dce6e0",
 	"ACCENT": "#14695d", "ON_ACCENT": "#ffffff", "TEXT": "#182b3b", "TEXT_DIM": "#4b6068", "FIELD": "#e0eee7",
-	"HILITE": "#e39a12", "GOOD": "#2e9d5b", "BAD": "#c4473f", "WARN": "#a8620a", "LINK": "#2a6fb0",
+	"HILITE": "#e39a12", "PICKED": "#12a150", "GOOD": "#2e9d5b", "BAD": "#c4473f", "WARN": "#a8620a", "LINK": "#2a6fb0",
 }
 const _DARK := {
 	"BG": "#0f1715", "BG_DEEP": "#16211e", "PANEL": "#1b2824", "PANEL_HI": "#23352f", "LINE": "#2e413b",
 	"ACCENT": "#4cc3a8", "ON_ACCENT": "#0c1a16", "TEXT": "#e8efec", "TEXT_DIM": "#9fb3ac", "FIELD": "#14221e",
-	"HILITE": "#f5c542", "GOOD": "#5ccf86", "BAD": "#f07a70", "WARN": "#f2b766", "LINK": "#7fb6ff",
+	"HILITE": "#f5c542", "PICKED": "#3ddc84", "GOOD": "#5ccf86", "BAD": "#f07a70", "WARN": "#f2b766", "LINK": "#7fb6ff",
 }
 
 ## 저장된 테마 설정을 읽어 적용 (앱 시작 때). override: 실행 인자 --theme 로 강제 (저장 안 함)
@@ -93,6 +94,7 @@ static func apply_theme(mode: String) -> void:
 	TEXT_DIM = Color(t.TEXT_DIM)
 	FIELD = Color(t.FIELD)
 	HILITE = Color(t.HILITE)
+	PICKED = Color(t.PICKED)
 	GOOD = Color(t.GOOD)
 	BAD = Color(t.BAD)
 	WARN = Color(t.WARN)
