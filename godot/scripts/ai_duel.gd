@@ -156,3 +156,73 @@ static func offline_test(host: Node) -> int:
 	lg.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(LocalGame.SAVE_PATH))
 	return 0 if ok else 1
+
+## 어려움 AI 끼리 (설정 비교): A = 예전 방식(v2 끔), B = 환경 변수 B_SAMPLES·B_CANDS·B_BUDGET (A_ 도 같음)
+## 두 판씩 같은 시드·덱으로 자리만 바꿔 덱·선후공 운을 지운다.
+## 실행: Godot --headless --path godot -- --ai-duel-hh <판 수> [시작 번호]
+static func _hh_bot(cat: Dictionary, info: Dictionary, pre: String) -> GHardBot:
+	var h := GHardBot.make(cat, info)
+	h.budget_ms = int(OS.get_environment(pre + "BUDGET")) if OS.has_environment(pre + "BUDGET") else (1200 if pre == "B_" else 2500)
+	if OS.has_environment(pre + "SAMPLES"):
+		h.samples = int(OS.get_environment(pre + "SAMPLES"))
+	if OS.has_environment(pre + "CANDS"):
+		h.max_cands = int(OS.get_environment(pre + "CANDS"))
+	h.v2 = pre == "B_" if not OS.has_environment(pre + "V2") else OS.get_environment(pre + "V2") == "1"
+	if OS.has_environment(pre + "ROUNDS"):
+		h.rounds = int(OS.get_environment(pre + "ROUNDS"))
+	return h
+
+static func run_hh(games: int, start := 0) -> void:
+	var d := LocalGame.data()
+	var cat: Dictionary = d.cat
+	var info: Dictionary = d.info
+	var decks: Array = cat.decks
+	var b_wins := 0
+	var done := 0
+	var us := [0, 0]
+	var dec := [0, 0]
+	var skips := [0, 0]   # 공격할 수 있는데 차례를 넘긴 횟수 (A, B)
+	for g in range(start, start + games):
+		var seed_rng := GRng.seedRng("%08x" % ((g / 2) * 7919 + 13))
+		var dk: Array = [decks[GRng.randInt(seed_rng, decks.size())].id, decks[GRng.randInt(seed_rng, decks.size())].id]
+		var seed := "%08x%08x%08x%08x" % [GRng.nextU32(seed_rng), GRng.nextU32(seed_rng), GRng.nextU32(seed_rng), GRng.nextU32(seed_rng)]
+		var m := GMatch.new({ "seed": seed, "players": [
+			{ "deckId": dk[0], "cards": GMatch.buildDeck(cat, dk[0]) },
+			{ "deckId": dk[1], "cards": GMatch.buildDeck(cat, dk[1]) }] }, info)
+		var b_seat := g % 2
+		var bots: Array = [null, null]
+		bots[b_seat] = _hh_bot(cat, info, "B_")
+		bots[1 - b_seat] = _hh_bot(cat, info, "A_")
+		var rngs: Array = [GRng.seedRng(seed.reverse()), GRng.seedRng(seed)]
+		var t0 := Time.get_ticks_msec()
+		for guard in 3000:
+			if m.state.phase == "ended":
+				break
+			var who = GHardBot._actor(m.state)
+			if who == null:
+				break
+			var inp = bots[who].decide(m.state, who, rngs[who])
+			if inp != null and inp.get("type") == "endTurn" and GView.viewFor(m.state, who, info).actions.any(func(x): return x.kind == "attack"):
+				skips[1 if who == b_seat else 0] += 1
+			var rr = m.submit(who, inp) if inp != null else { "ok": false, "error": { "message": "입력 없음" } }
+			if not rr.ok:
+				print("[hh]   멈춤: P%d %s → %s, 요청 %s" % [who + 1, JSON.stringify(inp), str(rr.error.message), str(m.state.requests.map(func(q): return [q.player, q.kind, q.get("prompt", "")]))])
+				break
+			if guard >= 2990:
+				print("[hh]   반복: P%d %s 요청 %s" % [who + 1, JSON.stringify(inp), str(m.state.requests.map(func(q): return [q.player, q.kind, q.get("prompt", "")]))])
+		var res = m.state.result
+		var w = res.get("winner") if res is Dictionary else null
+		var tag := "무승부"
+		if w != null:
+			done += 1
+			if int(w) == b_seat:
+				b_wins += 1
+				tag = "B 승"
+			else:
+				tag = "A 승"
+		for k in 2:
+			var bk: GHardBot = bots[b_seat if k == 1 else 1 - b_seat]
+			us[k] += bk.stats.usec
+			dec[k] += bk.stats.decisions
+		print("[hh] 판 %d: P1 %s vs P2 %s, B=P%d → %s, 턴 %d, %.0fs" % [g, dk[0], dk[1], b_seat + 1, tag, int(m.state.turnNumber), (Time.get_ticks_msec() - t0) / 1000.0])
+	print("[hh] 결과: B %d승 / %d판 (결판 %d), 공격 안 하고 넘김 A %d B %d, 생각 평균 A %dms B %dms" % [b_wins, games, done, skips[0], skips[1], us[0] / 1000 / maxi(1, dec[0]), us[1] / 1000 / maxi(1, dec[1])])

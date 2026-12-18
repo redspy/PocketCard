@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { applyInput, createGame, legalMoves } from '../../src/game/engine.ts';
 import { findSlot, newSlot } from '../../src/game/core.ts';
 import type { GameState, PokemonSlot, Seat } from '../../src/game/types.ts';
-import { checkInvariants, config, info } from './helpers.ts';
+import { makeAiBot } from '../../src/game/bot.ts';
+import { seedRng } from '../../src/game/rng.ts';
+import { viewFor } from '../../src/game/view.ts';
+import { catalog, checkInvariants, config, info } from './helpers.ts';
 
 type SideSpec = { active: string; bench?: string[]; energy?: string[]; benchEnergy?: string[][]; hand?: string[]; tool?: string; damage?: number };
 
@@ -399,4 +402,18 @@ test('루차불 플라잉엔트리: 패에서 벤치에 내면 상대 벤치 2�
   const r2 = act(s2, 0, { type: 'play', card: s2.players[0].hand[0] });
   assert.equal(r2.state.requests.length, 0);
   assert.ok(r2.events.some((e) => e.type === 'note' && e.text.includes('플라잉엔트리')));
+});
+
+test('봇: 후퇴 비용을 딱 채울 만큼만 골라 같은 질문이 되풀이되지 않는다', () => {
+  const s = scenario(['charizard', 'gardevoir'], { active: 'SV2a_168', energy: ['SV3_141', 'SV3_141', 'SV3_141'], bench: ['SV3_118'] }, { active: 'SV1S_028' });
+  const bot = makeAiBot(catalog, info.db);
+  const mv = legalMoves(s, 0, info).find((m) => m.kind === 'retreat')!;
+  let st = applyInput(s, mv.input, info).state;
+  // "많이 골랐습니다"로 다시 묻는 상태에서도 한 번에 끝나야 한다
+  st = pick(st, (r) => r.options);
+  assert.ok(st.requests[0]?.prompt.includes('많이'));
+  const inp = bot(viewFor(st, 0, info), seedRng('1234abcd')) as { picks: string[] };
+  assert.equal(inp.picks.length, 1);
+  st = pick(st, () => inp.picks);
+  assert.ok(!st.requests.some((r) => r.prompt.includes('개 분량')), '후퇴가 끝남');
 });

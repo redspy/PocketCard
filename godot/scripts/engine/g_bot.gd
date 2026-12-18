@@ -144,6 +144,16 @@ static func bestAttack(d):
 			b = { "dmg": dmg, "cost": a.cost }
 	return b
 
+## 후퇴 비용 묻는 글의 "N개 분량" → N (없으면 -1)
+static func _payCost(prompt: String) -> int:
+	var at := prompt.find("개 분량")
+	if at < 0:
+		return -1
+	var i := at
+	while i > 0 and prompt[i - 1] >= "0" and prompt[i - 1] <= "9":
+		i -= 1
+	return int(prompt.substr(i, at - i)) if i < at else -1
+
 ## 카드 가치 (버릴 카드·가져올 카드 고르기). nt: 내 포켓몬 기술에 필요한 에너지 타입 (Dictionary 집합)
 static func value(bc: Dictionary, nt: Dictionary, code) -> int:
 	var d = card(bc, code)
@@ -437,6 +447,33 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 				return take(req, GCore.stable_sort(opts, func(a, b): return score.call(b) - score.call(a)), maxi(mn, mini(mx, 1)))
 			"pickCards":
 				var p: String = req.prompt
+				# 후퇴 비용 (N개 분량): 가치 낮은 에너지부터 비용을 딱 채울 만큼만 (2단 진화의 네오 어퍼 에너지 = 2개 분량).
+				# "부족합니다"로 다시 물으면 모두 1개 분량으로 셈 (특수 에너지가 꺼진 경우) — 같은 답을 되풀이하지 않게
+				var pay := GBot._payCost(p)
+				if pay >= 0:
+					var apk = _pk(top(bc, me.active))
+					var astage: int = int(apk.stage) if apk != null else 0
+					var u = func(o) -> int:
+						var od = GBot.card(bc, codeOf.call(o))
+						return 2 if (not p.contains("부족") and astage == 2 and od != null and od.name == "네오 어퍼 에너지") else 1
+					var psorted := GCore.stable_sort(opts, func(a, b):
+						var ca = codeOf.call(a)
+						var cb = codeOf.call(b)
+						return GBot.value(bc, nt, ca if ca != null else "") - GBot.value(bc, nt, cb if cb != null else ""))
+					var ppicks: Array = []
+					var sum := 0
+					for o in psorted:
+						if sum >= pay:
+							break
+						ppicks.append(o)
+						sum += u.call(o)
+					var rev := ppicks.duplicate()
+					rev.reverse()
+					for o in rev:
+						if sum - u.call(o) >= pay:
+							ppicks.erase(o)
+							sum -= u.call(o)
+					return { "type": "choice", "requestId": req.id, "picks": ppicks }
 				var lose: bool = (p.contains("트래쉬") or p.contains("되돌릴") or p.contains("버릴")) and not (p.contains("패로 가져올") or p.contains("가져올"))
 				# 가져올 때: 이미 패에 있는 이름은 덜, 필드의 포켓몬에서 진화하는 카드는 더
 				var fieldNames := {}

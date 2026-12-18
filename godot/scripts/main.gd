@@ -42,6 +42,12 @@ func _ready() -> void:
 		(func(): AiBench.run(); get_tree().quit()).call_deferred()
 	if "--offline-hard-test" in args:
 		(func(): get_tree().quit(await AiDuel.offline_test(self))).call_deferred()
+	var hh := args.find("--ai-duel-hh")
+	if hh >= 0:
+		(func():
+			AiDuel.run_hh(int(args[hh + 1]) if args.size() > hh + 1 else 10, int(args[hh + 2]) if args.size() > hh + 2 else 0)
+			get_tree().quit()).call_deferred()
+		return
 	var di := args.find("--ai-duel")
 	if di >= 0:
 		_ai_duel.call_deferred(int(args[di + 1]) if args.size() > di + 1 else 10, int(args[di + 2]) if args.size() > di + 2 else 0)

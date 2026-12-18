@@ -143,6 +143,20 @@ export function makeAiBot(cat: Catalog, db: CardDB): Bot {
           return take([...opts].sort((a, b) => score(b) - score(a)), Math.max(min, Math.min(max, 1)));
         }
         case 'pickCards': {
+          // 후퇴 비용 (N개 분량): 가치 낮은 에너지부터 비용을 딱 채울 만큼만 (2단 진화의 네오 어퍼 에너지 = 2개 분량).
+          // "부족합니다"로 다시 물으면 모두 1개 분량으로 셈 (특수 에너지가 꺼진 경우) — 같은 답을 되풀이하지 않게
+          const pay = /(\d+)개 분량/.exec(req.prompt);
+          if (pay) {
+            const cost = Number(pay[1]);
+            const st = top(me.active)?.pokemon?.stage ?? 0;
+            const u = (o: string) => (!req.prompt.includes('부족') && st === 2 && card(codeOf(o))?.name === '네오 어퍼 에너지' ? 2 : 1);
+            const sorted = [...opts].sort((a, b) => value(codeOf(a) ?? '') - value(codeOf(b) ?? ''));
+            const picks: string[] = [];
+            let sum = 0;
+            for (const o of sorted) { if (sum >= cost) break; picks.push(o); sum += u(o); }
+            for (const o of [...picks].reverse()) if (sum - u(o) >= cost) { picks.splice(picks.indexOf(o), 1); sum -= u(o); }
+            return { type: 'choice', requestId: req.id, picks };
+          }
           const lose = /트래쉬|되돌릴|버릴/.test(req.prompt) && !/패로 가져올|가져올/.test(req.prompt);
           // 가져올 때: 이미 패에 있는 이름은 덜, 필드의 포켓몬에서 진화하는 카드는 더
           const fieldNames = new Set([me.active, ...me.bench].filter(Boolean).map((s) => top(s!)?.name));

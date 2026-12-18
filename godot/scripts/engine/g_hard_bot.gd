@@ -11,12 +11,16 @@ const WIN := 1000000.0
 var bc: Dictionary
 var info: Dictionary
 var opp_turn := true        # 상대 차례까지 내다보기
+var v2 := true              # 여러 번 돌려 꾸준히 나은 수만 고름 (false = 예전 방식, AiDuel 비교용)
+var rounds := 8             # v2: 상위 후보를 돌려 보는 최대 횟수
+var finalists := 4          # v2: 2회차 뒤에 남기는 후보 수 (기본 수 포함)
 var samples := 1            # 숨은 정보를 다르게 섞어 보는 횟수 (점수는 평균). 1 로도 보통 AI 를 크게 이김
 var max_cands := 18         # 한 번에 비교할 후보 행동 수 상한
 var turn_cap := 30          # 시뮬레이션에서 한 차례 행동 수 상한
-var budget_ms := 2500       # 한 수 생각 시간 상한 (0 = 무제한). 넘으면 그때까지 본 후보 중에서 고름
+var budget_ms := 1200       # 한 수 생각 시간 상한 (0 = 무제한). 넘으면 그때까지 본 후보 중에서 고름
 var _base_st := { "counted": { "turn": -1, "version": -1, "seat": -1, "n": 0 } }
 var _turn := { "turn": -1, "n": 0 }
+var last := {}              # 확인용: 마지막으로 비교한 후보·점수
 var stats := { "decisions": 0, "searched": 0, "sims": 0, "usec": 0, "maxUsec": 0, "timeouts": 0 }
 
 func _init(by_code: Dictionary, inf: Dictionary) -> void:
@@ -59,6 +63,8 @@ func decide(state: Dictionary, seat: int, rng: Array):
 	if cands.size() <= 1:
 		return base
 	stats.searched += 1
+	if v2:
+		return _race(cands, state, seat, rng, req, t0)
 	# 시간 제한 안에서 할 수 있는 만큼: 1회차는 후보 순서대로(0번 = 기본 수는 항상), 2회차부터는 남은 시간에
 	var deadline := t0 + budget_ms * 1000
 	var sums: Array = []
@@ -102,7 +108,95 @@ func decide(state: Dictionary, seat: int, rng: Array):
 	var dt := Time.get_ticks_usec() - t0
 	stats.usec += dt
 	stats.maxUsec = maxi(stats.maxUsec, dt)
+	last = { "cands": cands, "sums": sums, "counts": counts, "best": best }
 	return cands[best]
+
+## 후보 고르기 (v2). 한 번만 돌려 보면 상대가 우연히 못 뽑은 판의 엉뚱한 수(공격할 수 있는데 차례 넘기기 등)가 뽑힌다.
+##   1) 모든 후보를 2회 → 2) 기본 수 + 평균 상위 후보만 남겨 시간 안에서 rounds 회까지
+##   3) 같은 회차(같은 섞기)끼리 기본 수와의 점수 차를 보고, 평균 − 표준오차 가 0 보다 클 때만 바꿈
+func _race(cands: Array, state: Dictionary, seat: int, rng: Array, req, t0: int) -> Dictionary:
+	var deadline := t0 + budget_ms * 1000
+	var alive: Array = range(cands.size())
+	var sc: Array = []          # 후보별 회차 점수
+	for i in cands.size():
+		sc.append([])
+	var out_of_time := false
+	for k in rounds:
+		if k == 2:
+			var rest := alive.filter(func(i): return i != 0)
+			rest = GCore.stable_sort(rest, func(a, b): return signf(GHardBot._mean(sc[b]) - GHardBot._mean(sc[a])))
+			alive = [0] + rest.slice(0, finalists - 1)
+		var srng := _fork(rng)
+		var det := _determinize(state, seat, srng, req)
+		var dead: Array = []
+		for i in alive:
+			if i > 0 and budget_ms > 0 and Time.get_ticks_usec() > deadline:
+				out_of_time = true
+				break
+			var gi = GMatch.toGameInput(cands[i], seat)
+			var r := GEngine.applyInput(det, gi, info, true) if gi != null else { "ok": false }
+			if not r.ok:
+				dead.append(i)
+				continue
+			stats.sims += 1
+			# 승패도 사이드 몇 장 값으로 묶어, 한 번의 우연한 승리가 평균을 좌우하지 않게
+			sc[i].append(clampf(evaluate(_rollout(r.state, seat, srng.duplicate()), seat), -WIN2, WIN2))
+		if dead.has(0):
+			break
+		alive = alive.filter(func(i): return not dead.has(i))
+		# 기본 수보다 나을 가망이 없는 후보는 일찍 뺀다 (생각 시간 줄이기)
+		if k >= 1 and not out_of_time:
+			alive = alive.filter(func(i):
+				if i == 0:
+					return true
+				var d := GHardBot._diffs(sc[i], sc[0])
+				return _mean(d) + _stderr(d) > 1.0)
+		if out_of_time or alive.size() <= 1:
+			break
+	var best := 0
+	var best_lb := 1.0
+	for i in alive:
+		if i == 0 or sc[i].is_empty():
+			continue
+		var d := _diffs(sc[i], sc[0])
+		var lb := _mean(d) - _stderr(d)
+		if lb > best_lb:
+			best = i
+			best_lb = lb
+	if out_of_time:
+		stats.timeouts += 1
+	var dt := Time.get_ticks_usec() - t0
+	stats.usec += dt
+	stats.maxUsec = maxi(stats.maxUsec, dt)
+	last = { "cands": cands, "sums": sc.map(func(x): return _mean(x) * x.size()), "counts": sc.map(func(x): return x.size()), "best": best }
+	return cands[best]
+
+const WIN2 := 8000.0
+
+## 같은 회차끼리의 점수 차 (a − b)
+static func _diffs(a: Array, b: Array) -> Array:
+	var out: Array = []
+	for k in mini(a.size(), b.size()):
+		out.append(a[k] - b[k])
+	return out
+
+static func _mean(xs: Array) -> float:
+	var t := 0.0
+	for x in xs:
+		t += x
+	return t / xs.size() if not xs.is_empty() else -INF
+
+## 평균의 표준오차. 표본이 적으면 과신하지 않게 바닥값(±120점, 회차가 늘수록 줄어듦)을 더함
+static func _stderr(xs: Array) -> float:
+	var n := xs.size()
+	var floor_v := 120.0 / n
+	if n < 2:
+		return 400.0
+	var m := _mean(xs)
+	var v := 0.0
+	for x in xs:
+		v += (x - m) * (x - m)
+	return sqrt(v / (n - 1) / n) + floor_v
 
 # ───────────── 후보 ─────────────
 
