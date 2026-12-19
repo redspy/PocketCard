@@ -123,7 +123,54 @@ static func run_hard_ai(games := 8) -> Array:
 				fails.append("어려움 AI: 판 %d 턴 %d 에서 쓰러뜨릴 수 있는데 넘김" % [g, int(sh.s.turnNumber)])
 	if wins == 0 or found < wins:
 		fails.append("어려움 AI: 이기는 수 %d/%d 만 찾음" % [found, wins])
+	fails.append_array(_deck_rules(cat, info))
 	print("[ui-tests] 어려움 AI: 이기는 수 %d/%d, 쓰러뜨릴 수 있는 장면 %d개에서 넘김 없음 확인, 문제 %d개" % [found, wins, kos, fails.size()])
+	return fails
+
+## 덱 전용 두는 법: 골드러시는 필요한 만큼만 버리고, 미라주게이트는 다른 타입을 고르는가. 판이 끝까지 가는가
+static func _deck_rules(cat: Dictionary, info: Dictionary) -> Array:
+	var fails: Array = []
+	var bc := GBot.codeIndex(cat, info.db)
+	var rush := 0
+	var gate := 0
+	for g in 8:
+		var dk: Array = ["gholdengo", "giratina"] if g % 2 == 0 else ["giratina", "gholdengo"]
+		var seed := "%08x%08x%08x%08x" % [g + 1, 17, 19, 23]
+		var m := GMatch.new({ "seed": seed, "players": [
+			{ "deckId": dk[0], "cards": GMatch.buildDeck(cat, dk[0]) },
+			{ "deckId": dk[1], "cards": GMatch.buildDeck(cat, dk[1]) }] }, info)
+		var sts: Array = [GHardBot._new_st({ "deck": true }), GHardBot._new_st({ "deck": true })]
+		var rng := GRng.seedRng(seed)
+		for guard in 3000:
+			var who = GHardBot._actor(m.state)
+			if m.state.phase == "ended" or who == null:
+				break
+			var view := GView.viewFor(m.state, who, info)
+			var inp = GBot._aiMove(bc, sts[who], view, rng)
+			var req = GCore.find_first(view.requests, func(r): return r.player == who and r.get("options") != null)
+			if req != null and inp != null and inp.type == "choice":
+				var p := str(req.get("prompt", ""))
+				if p.contains("장당 50"):
+					rush += 1
+					var need := GDeckPlay.rush_need(bc, view.players[who], view.players[1 - who])
+					if inp.picks.size() > need or (need <= req.options.size() and inp.picks.size() < need):
+						fails.append("덱 전용: 판 %d 골드러시에 %d장 필요한데 %d장 버림" % [g, need, inp.picks.size()])
+				elif p.contains("서로 다른 타입의 기본 에너지") and dk[who] == "giratina":
+					gate += 1
+					var kinds := {}
+					for c in req.cards:
+						if inp.picks.has(c.iid):
+							kinds[c.code] = true
+					if kinds.size() < inp.picks.size():
+						fails.append("덱 전용: 판 %d 미라주게이트로 같은 타입을 고름" % g)
+			if inp == null or not m.submit(who, inp).ok:
+				fails.append("덱 전용: 판 %d 에서 둘 수 없는 수 %s" % [g, inp])
+				break
+		if m.state.phase != "ended":
+			fails.append("덱 전용: 판 %d 가 끝나지 않음" % g)
+	if rush == 0 or gate == 0:
+		fails.append("덱 전용: 골드러시 %d번, 미라주게이트 %d번만 나와 확인 못함" % [rush, gate])
+	print("[ui-tests] 덱 전용 두는 법: 골드러시 %d번, 미라주게이트 %d번 확인, 문제 %d개" % [rush, gate, fails.size()])
 	return fails
 
 # ───────────────────────── 오프라인 게임 도우미 ─────────────────────────

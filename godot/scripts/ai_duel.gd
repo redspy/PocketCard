@@ -194,6 +194,8 @@ static func run_hh(games: int, start := 0) -> void:
 		var seed_rng := GRng.seedRng("%08x" % ((g / 2) * 7919 + 13))
 		var dk: Array = [decks[GRng.randInt(seed_rng, decks.size())].id, decks[GRng.randInt(seed_rng, decks.size())].id]
 		var seed := "%08x%08x%08x%08x" % [GRng.nextU32(seed_rng), GRng.nextU32(seed_rng), GRng.nextU32(seed_rng), GRng.nextU32(seed_rng)]
+		if OS.has_environment("DECK"):   # B 의 덱 고정
+			dk = [OS.get_environment("DECK"), dk[1]] if g % 2 == 0 else [dk[1], OS.get_environment("DECK")]
 		var m := GMatch.new({ "seed": seed, "players": [
 			{ "deckId": dk[0], "cards": GMatch.buildDeck(cat, dk[0]) },
 			{ "deckId": dk[1], "cards": GMatch.buildDeck(cat, dk[1]) }] }, info)
@@ -255,10 +257,15 @@ static func run_pp(games: int, start := 0) -> void:
 	var turns := [0, 0]      # 자기 3번째 차례부터의 차례 수 (A, B)
 	var hits := [0, 0]       # 그중 기술을 쓴 차례
 	var tst := {}
+	var only := OS.get_environment("DECK")   # B 의 덱 고정 (상대 덱은 무작위)
 	for g in range(start, start + games):
 		var sr := GRng.seedRng("%08x" % ((g / 2) * 7919 + 13))
 		var dk: Array = [cat.decks[GRng.randInt(sr, cat.decks.size())].id, cat.decks[GRng.randInt(sr, cat.decks.size())].id]
 		var seed := "%08x%08x%08x%08x" % [GRng.nextU32(sr), GRng.nextU32(sr), GRng.nextU32(sr), GRng.nextU32(sr)]
+		# DECK 을 주면 B 가 늘 그 덱: 한 짝의 두 판은 시드·상대 덱이 같고 자리만 바뀜
+		if only != "":
+			var foe: String = dk[1]
+			dk = [only, foe] if g % 2 == 0 else [foe, only]
 		var m := GMatch.new({ "seed": seed, "players": [
 			{ "deckId": dk[0], "cards": GMatch.buildDeck(cat, dk[0]) },
 			{ "deckId": dk[1], "cards": GMatch.buildDeck(cat, dk[1]) }] }, info)
@@ -273,6 +280,7 @@ static func run_pp(games: int, start := 0) -> void:
 			st["smart"] = fl
 			sts.append(st)
 			tac.append(GTactics.new(bc, info))
+			tac[seat].smart = fl
 		var rngs: Array = [GRng.seedRng(seed.reverse()), GRng.seedRng(seed)]
 		for guard in 3000:
 			var who = GHardBot._actor(m.state)

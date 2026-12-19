@@ -18,7 +18,7 @@ var samples := 1            # 숨은 정보를 다르게 섞어 보는 횟수 (�
 var max_cands := 18         # 한 번에 비교할 후보 행동 수 상한
 var turn_cap := 30          # 시뮬레이션에서 한 차례 행동 수 상한
 var budget_ms := 1200       # 한 수 생각 시간 상한 (0 = 무제한). 넘으면 그때까지 본 후보 중에서 고름
-var smart := { "gust": true, "attach": true, "order": true, "line": true }   # 기본 수·시뮬레이션에 켜는 어려움 전용 두는 법 (GBot)
+var smart := { "gust": true, "attach": true, "order": true, "line": true, "deck": true }   # 기본 수·시뮬레이션에 켜는 어려움 전용 두는 법 (GBot)
 var tac := true             # 이번 차례 수읽기 (GTactics): 이기는 순서는 바로 두고, 프라이즈를 얻는 순서는 후보에 넣음
 var win_ms := 400           # 이기는 순서를 찾는 시간 상한
 var gain_ms := 300          # 프라이즈를 얻는 순서를 찾는 시간 상한
@@ -55,6 +55,7 @@ func decide(state: Dictionary, seat: int, rng: Array):
 	var t0 := Time.get_ticks_usec()
 	stats.decisions += 1
 	if tac:
+		tactics.smart = smart
 		var nx = tactics.follow(state, seat)
 		if nx != null:
 			return nx
@@ -419,6 +420,10 @@ func evaluate(s: Dictionary, seat: int) -> float:
 	var me: Dictionary = v.players[seat]
 	var opp: Dictionary = v.players[1 - seat]
 	var sc := 1000.0 * (GBot.prizesTakenBy(me) - GBot.prizesTakenBy(opp))
+	if smart.has("deck"):
+		me["pilot"] = GDeckPlay.pilot(bc, me)
+		opp["pilot"] = GDeckPlay.pilot(bc, opp)
+		sc += GDeckPlay.bonus(bc, me) - GDeckPlay.bonus(bc, opp)
 	sc += _side(me) - _side(opp)
 	# 다음에 둘 쪽의 위협이 더 급하다
 	var my_w := 1.0 if s.turnPlayer == seat else 0.5

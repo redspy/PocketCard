@@ -267,6 +267,10 @@ static func estimate(bc: Dictionary, me: Dictionary, opp: Dictionary, s, i: int)
 	var oppAct = opp.active
 	var hand = me.hand if me.hand != null else []
 	var dmg: int = a.damage
+	if GCore.truthy(me.get("pilot")):   # 덱 전용 두는 법이 켜진 쪽만 (어려움 AI)
+		var sp := GDeckPlay.special_damage(me, a.nameJa)
+		if sp >= 0:
+			return sp
 	match a.nameJa:
 		"ユニオンビート":
 			dmg = 30 * me.bench.size()
@@ -451,6 +455,17 @@ static func _smartAttach(bc: Dictionary, me: Dictionary, opp: Dictionary, acts: 
 			best = m
 	return best
 
+## 이번 차례에 둔 행동 수를 센다 (무한 반복 방지)
+static func _count(st: Dictionary, view: Dictionary, viewer: int) -> void:
+	var counted: Dictionary = st.counted
+	if counted.turn != view.turnNumber or counted.seat != viewer or view.version < counted.version:
+		counted.turn = view.turnNumber
+		counted.version = view.version
+		counted.seat = viewer
+		counted.n = 0
+	counted.version = view.version
+	counted.n += 1
+
 static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array):
 	if typeof(view.viewer) != TYPE_INT:
 		return null
@@ -483,6 +498,14 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 
 	# ── 선택 요청
 	var req = GCore.find_first(view.requests, func(r): return r.player == view.viewer and r.get("options") != null)
+	if smart.has("deck"):
+		me["pilot"] = GDeckPlay.pilot(bc, me)
+		if me.pilot != "":
+			if req == null:
+				_count(st, view, viewer)
+			var dm = GDeckPlay.move(bc, view, me, opp, req, st.counted.n)
+			if dm != null:
+				return dm
 	if req != null:
 		var opts: Array = req.get("options") if req.get("options") != null else []
 		var mn: int = _nz(req.get("min"))
@@ -651,14 +674,8 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 	var acts: Array = all_acts.filter(func(a): return a.kind != "concede")
 	if acts.is_empty():
 		return null
+	_count(st, view, viewer)
 	var counted: Dictionary = st.counted
-	if counted.turn != view.turnNumber or counted.seat != viewer or view.version < counted.version:
-		counted.turn = view.turnNumber
-		counted.version = view.version
-		counted.seat = viewer
-		counted.n = 0
-	counted.version = view.version
-	counted.n += 1
 	var n: int = counted.n
 	var end = GCore.find_first(acts, func(a): return a.kind == "endTurn")
 	if n > 60 and end != null:

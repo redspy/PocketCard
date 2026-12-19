@@ -12,6 +12,7 @@ const HIT_ABILITIES := ["カースドボム", "アドレナブレイン"]
 
 var bc: Dictionary
 var info: Dictionary
+var smart := {}             # 선택 요청에 답할 때 켜는 두는 법 (GBot st.smart 와 같음)
 var deadline := 0
 var nodes := 0
 var plans: Array = []       # { inputs, win, prizes, key }
@@ -76,7 +77,7 @@ static func _my_req(s: Dictionary, seat: int):
 	return null
 
 func _bot_choice(s: Dictionary, who: int):
-	return GBot._aiMove(bc, GHardBot._new_st(), GView.viewFor(s, who, info, false), _rng)
+	return GBot._aiMove(bc, GHardBot._new_st(smart), GView.viewFor(s, who, info, false), _rng)
 
 func _go(s: Dictionary, path: Array, stage: int, depth: int) -> void:
 	if _done or Time.get_ticks_usec() > deadline:
