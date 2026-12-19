@@ -167,7 +167,15 @@ static func _hh_bot(cat: Dictionary, info: Dictionary, pre: String) -> GHardBot:
 		h.samples = int(OS.get_environment(pre + "SAMPLES"))
 	if OS.has_environment(pre + "CANDS"):
 		h.max_cands = int(OS.get_environment(pre + "CANDS"))
-	h.v2 = pre == "B_" if not OS.has_environment(pre + "V2") else OS.get_environment(pre + "V2") == "1"
+	if OS.has_environment(pre + "FLAGS"):   # 켤 항목 (gust,attach,order,line,hold = 두는 법, tac = 수읽기). 비우면 예전 어려움
+		h.smart = {}
+		h.tac = false
+		for x in OS.get_environment(pre + "FLAGS").split(",", false):
+			if x == "tac":
+				h.tac = true
+			else:
+				h.smart[x] = true
+	h.v2 = true if OS.has_environment(pre + "FLAGS") else pre == "B_" if not OS.has_environment(pre + "V2") else OS.get_environment(pre + "V2") == "1"
 	if OS.has_environment(pre + "ROUNDS"):
 		h.rounds = int(OS.get_environment(pre + "ROUNDS"))
 	return h
@@ -204,6 +212,11 @@ static func run_hh(games: int, start := 0) -> void:
 			var inp = bots[who].decide(m.state, who, rngs[who])
 			if inp != null and inp.get("type") == "endTurn" and GView.viewFor(m.state, who, info).actions.any(func(x): return x.kind == "attack"):
 				skips[1 if who == b_seat else 0] += 1
+				var vw := GView.viewFor(m.state, who, info)
+				var sa = vw.players[who].active
+				var so = vw.players[1 - who].active
+				var dm: Array = vw.actions.filter(func(x): return x.kind == "attack").map(func(x): return [int(x.input.index), GBot.estimate(bots[who].bc, vw.players[who], vw.players[1 - who], sa, int(x.input.index))])
+				print("[hh]   넘김: 판 %d %s 턴 %d %s → %s(남은 HP %d) 기술 %s 덱 %d" % [g, "B" if who == b_seat else "A", int(m.state.turnNumber), GBot.top(bots[who].bc, sa).name, GBot.top(bots[who].bc, so).name, GBot.remain(so), str(dm), int(vw.players[who].deckCount)])
 			var rr = m.submit(who, inp) if inp != null else { "ok": false, "error": { "message": "입력 없음" } }
 			if not rr.ok:
 				print("[hh]   멈춤: P%d %s → %s, 요청 %s" % [who + 1, JSON.stringify(inp), str(rr.error.message), str(m.state.requests.map(func(q): return [q.player, q.kind, q.get("prompt", "")]))])
@@ -226,3 +239,81 @@ static func run_hh(games: int, start := 0) -> void:
 			dec[k] += bk.stats.decisions
 		print("[hh] 판 %d: P1 %s vs P2 %s, B=P%d → %s, 턴 %d, %.0fs" % [g, dk[0], dk[1], b_seat + 1, tag, int(m.state.turnNumber), (Time.get_ticks_msec() - t0) / 1000.0])
 	print("[hh] 결과: B %d승 / %d판 (결판 %d), 공격 안 하고 넘김 A %d B %d, 생각 평균 A %dms B %dms" % [b_wins, games, done, skips[0], skips[1], us[0] / 1000 / maxi(1, dec[0]), us[1] / 1000 / maxi(1, dec[1])])
+
+## 두는 법 비교 (앞을 내다보는 탐색 없이, 빠름). 두 판씩 같은 시드·덱으로 자리만 바꿔 둔다.
+## 환경 변수 A_FLAGS·B_FLAGS = 켤 항목 (쉼표로: gust,attach,order,line,hold,win,gain), DECK = 두 쪽 중 B 의 덱을 고정
+## 실행: Godot --headless --path godot -- --ai-duel-pp <판 수> [시작 번호]
+static func run_pp(games: int, start := 0) -> void:
+	var d := LocalGame.data()
+	var cat: Dictionary = d.cat
+	var info: Dictionary = d.info
+	GHardBot.prewarm()
+	var bc := GBot.codeIndex(cat, info.db)
+	var wins := 0
+	var done := 0
+	var by := {}
+	var turns := [0, 0]      # 자기 3번째 차례부터의 차례 수 (A, B)
+	var hits := [0, 0]       # 그중 기술을 쓴 차례
+	var tst := {}
+	for g in range(start, start + games):
+		var sr := GRng.seedRng("%08x" % ((g / 2) * 7919 + 13))
+		var dk: Array = [cat.decks[GRng.randInt(sr, cat.decks.size())].id, cat.decks[GRng.randInt(sr, cat.decks.size())].id]
+		var seed := "%08x%08x%08x%08x" % [GRng.nextU32(sr), GRng.nextU32(sr), GRng.nextU32(sr), GRng.nextU32(sr)]
+		var m := GMatch.new({ "seed": seed, "players": [
+			{ "deckId": dk[0], "cards": GMatch.buildDeck(cat, dk[0]) },
+			{ "deckId": dk[1], "cards": GMatch.buildDeck(cat, dk[1]) }] }, info)
+		var b := g % 2
+		var sts: Array = []
+		var tac: Array = []
+		for seat in 2:
+			var fl := {}
+			for x in OS.get_environment("B_FLAGS" if seat == b else "A_FLAGS").split(",", false):
+				fl[x] = true
+			var st := GHardBot._new_st()
+			st["smart"] = fl
+			sts.append(st)
+			tac.append(GTactics.new(bc, info))
+		var rngs: Array = [GRng.seedRng(seed.reverse()), GRng.seedRng(seed)]
+		for guard in 3000:
+			var who = GHardBot._actor(m.state)
+			if m.state.phase == "ended" or who == null:
+				break
+			var fl: Dictionary = sts[who].smart
+			var t: GTactics = tac[who]
+			var inp = t.follow(m.state, who)
+			if inp == null:
+				var main: bool = m.state.phase == "playing" and not m.state.requests.any(func(r): return r.get("options") != null)
+				if main and fl.has("win"):
+					inp = t.find_win(m.state, who, rngs[who], 400)
+				if inp == null:
+					inp = GBot._aiMove(bc, sts[who], GView.viewFor(m.state, who, info, false), rngs[who])
+					if main and fl.has("gain") and inp != null and inp.type in ["attack", "retreat", "endTurn"]:
+						var gs := t.find_gains(m.state, who, rngs[who], 400, 1)
+						if not gs.is_empty() and gs[0].prizes > 0:
+							t.stat.gain += 1
+							t.commit(gs[0].inputs, m.state)
+							inp = t.follow(m.state, who)
+			var own: int = m.state.players[who].turns
+			if inp != null and own >= 3 and inp.type in ["attack", "endTurn"]:
+				var si := 1 if who == b else 0
+				turns[si] += 1
+				hits[si] += 1 if inp.type == "attack" else 0
+			var r = m.submit(who, inp) if inp != null else { "ok": false, "error": { "message": "없음" } }
+			if not r.ok:
+				print("[pp] 멈춤 판 %d: %s %s" % [g, JSON.stringify(inp), r.error.message])
+				break
+		for k in tac[b].stat:
+			tst[k] = maxi(tst.get(k, 0), tac[b].stat[k]) if k == "max" else tst.get(k, 0) + tac[b].stat[k]
+		var w = m.state.result.get("winner") if m.state.result is Dictionary else null
+		if w == null:
+			continue
+		done += 1
+		for seat in 2:
+			if not by.has(dk[seat]):
+				by[dk[seat]] = [0, 0, 0, 0]   # [B 승, B 판, A 승, A 판]
+			var off := 0 if seat == b else 2
+			by[dk[seat]][off + 1] += 1
+			by[dk[seat]][off] += 1 if int(w) == seat else 0
+		wins += 1 if int(w) == b else 0
+	print("[pp] B %d / %d (판 %d) 공격한 차례 A %d%% B %d%% 수읽기 %s" % [wins, done, games, 100 * hits[0] / maxi(1, turns[0]), 100 * hits[1] / maxi(1, turns[1]), JSON.stringify(tst)])
+	print("[pp] 덱별 [B승,B판,A승,A판] %s" % JSON.stringify(by))

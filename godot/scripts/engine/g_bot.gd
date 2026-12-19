@@ -329,9 +329,132 @@ static func _stage1Links(bc: Dictionary, fieldNames: Dictionary, from_name) -> b
 				return true
 	return false
 
+# ───────────── 어려움 AI 전용 (st.smart): TS 봇에는 없음. 보통 AI 는 이 갈래를 타지 않아 엔진 비교에 영향 없음 ─────────────
+
+static var _evo := {}          # 이름 → 그 이름에서 (한 번·두 번) 진화하는 카드 데이터들
+static var _evo_n := -1
+
+static func evolutions(bc: Dictionary, nm: String) -> Array:
+	if _evo_n != bc.size():
+		var by := {}
+		var seen := {}
+		for c in bc.values():
+			var pk = _pk(c)
+			if pk == null or not GCore.truthy(pk.get("from")) or seen.has(c.id):
+				continue
+			seen[c.id] = true
+			if not by.has(pk.from):
+				by[pk.from] = []
+			by[pk.from].append(c)
+		var all := {}
+		for k in by:
+			var xs: Array = by[k].duplicate()
+			for c in by[k]:
+				xs.append_array(by.get(c.name, []))
+			all[k] = xs
+		_evo = all
+		_evo_n = bc.size()
+	return _evo.get(nm, [])
+
+## 이 기본 포켓몬이 자라서 얻는 힘 (진화가 없으면 0)
+static func lineValue(bc: Dictionary, d) -> int:
+	var best := 0
+	for c in evolutions(bc, d.name):
+		var b = bestAttack(c)
+		best = maxi(best, (b.dmg / 5 if b != null else 0) + (20 if GCore.truthy(c.pokemon.rule) else 0) + (15 if c.pokemon.abilities.size() > 0 else 0))
+	return best
+
+## 이 포켓몬에 에너지 d 를 붙이는 값어치: 지금 쓸 수 있는 기술보다 센 기술(진화한 뒤 기술 포함)에 얼마나 다가가는가
+static func attachGain(bc: Dictionary, s: Dictionary, d, hand_names: Dictionary) -> float:
+	var me_d = top(bc, s)
+	var pk = _pk(me_d)
+	if pk == null or d == null:
+		return 0.0
+	var en = d.get("energy")
+	var t = en.get("type") if en != null and GCore.truthy(en.get("basic")) else null
+	var have := 0.0
+	var goals: Array = []
+	for a in pk.attacks:
+		var dm: float = a.damage if GCore.truthy(a.damage) else (30 if GCore.truthy(a.get("text")) else 0)
+		var need := missing(bc, s, a.cost)
+		if need.is_empty():
+			have = maxf(have, dm)
+		else:
+			goals.append([dm, need])
+	for c in evolutions(bc, me_d.name):
+		var w := 0.85 if hand_names.has(c.name) else 0.6
+		for a in c.pokemon.attacks:
+			var need := missing(bc, s, a.cost)
+			if not need.is_empty():
+				goals.append([w * float(a.damage if GCore.truthy(a.damage) else 0), need])
+	var best := 0.0
+	for g in goals:
+		var need: Array = g[1]
+		var fit := 0.0
+		if t != null and need.has(t) or d.name == "루미너스 에너지" or (d.name == "네오 어퍼 에너지" and int(pk.stage) == 2):
+			fit = 1.0
+		elif need.has("C"):
+			fit = 0.85
+		best = maxf(best, (g[0] - have) * fit / need.size())
+	return best
+
+## 배틀 포켓몬이 지금 쓸 수 있는 기술로 상대 포켓몬 t 에 줄 수 있는 최대 데미지 (약점·저항 반영)
+static func bestHitOn(bc: Dictionary, me: Dictionary, opp: Dictionary, t: Dictionary) -> int:
+	var act = me.active
+	var pk = _pk(top(bc, act))
+	if pk == null:
+		return 0
+	var o := opp.duplicate()
+	o.active = t
+	var best := 0
+	for i in pk.attacks.size():
+		if missing(bc, act, pk.attacks[i].cost).is_empty():
+			best = maxi(best, estimate(bc, me, o, act, i))
+	return best
+
+## 끌어내 쓰러뜨릴 때의 값어치 (사이드 장수). 못 쓰러뜨리면 0
+static func koPrize(bc: Dictionary, me: Dictionary, opp: Dictionary, t) -> int:
+	if t == null or not canKo(bestHitOn(bc, me, opp, t), t):
+		return 0
+	return int(GCore.prizeValue(top(bc, t)))
+
+## 패를 버리거나 덱으로 돌리고 새로 뽑는 서포트
+const REDRAW := ["모야모", "릴리에의 결심", "박사의 연구", "마리", "저지맨"]
+
+static func _smartAttach(bc: Dictionary, me: Dictionary, opp: Dictionary, acts: Array, hand: Array):
+	var act = me.active
+	var names := {}
+	var code := {}
+	for h in hand:
+		code[h.iid] = h.code
+		var hd = card(bc, h.code)
+		if hd != null:
+			names[hd.name] = true
+	var can_attack: bool = acts.any(func(a): return a.kind == "attack")
+	var readyB: bool = me.bench.any(func(b): return GBot.readyBench(bc, b) >= 60)
+	var best = null
+	var bv := 0.0
+	for m in acts:
+		if m.kind != "attach":
+			continue
+		var s = slotBySid(me, opp, m.get("target"))
+		if s == null:
+			continue
+		var g := attachGain(bc, s, card(bc, code.get(m.get("card"))), names)
+		if is_same(s, act):
+			if g > 0.0:
+				g = g * 1.25 + (0.0 if can_attack else 60.0)
+			if not can_attack and _nz(act.get("retreat")) == units(bc, act).size() + 1 and readyB:
+				g = maxf(g, 120.0)
+		if g > bv:
+			bv = g
+			best = m
+	return best
+
 static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array):
 	if typeof(view.viewer) != TYPE_INT:
 		return null
+	var smart: Dictionary = st.get("smart", {})   # 어려움 AI 만 켜는 항목 { gust, attach, order, line, hold }
 	var viewer: int = view.viewer
 	var me: Dictionary = view.players[viewer]
 	var opp: Dictionary = view.players[1 if viewer == 0 else 0]
@@ -424,6 +547,7 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 				return take(req, GCore.stable_sort(opts, func(a, b): return GBot._jsNumber(String(b)) - GBot._jsNumber(String(a))), 1)
 			"pickSlot":
 				var oppSide: bool = opts.all(func(o): return not mySids.has(o))
+				var p_gust: bool = smart.has("gust") and String(req.prompt).contains("끌어낼")
 				if oppSide:
 					# 상대: 기절시킬 수 있는(남은 HP 낮은) 것, 사이드 가치 높은 것
 					var scoreOpp = func(sid):
@@ -431,6 +555,8 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 						if s == null:
 							return 0
 						var pk = GBot._pk(GBot.top(bc, s))
+						if p_gust:
+							return GBot.koPrize(bc, me, opp, s) * 1000 - GBot.remain(s)
 						return -GBot.remain(s) + (60 if (pk != null and GCore.truthy(pk.rule)) else 0)
 					return take(req, GCore.stable_sort(opts, func(a, b): return scoreOpp.call(b) - scoreOpp.call(a)), maxi(mn, mini(mx, 1)))
 				# 내 포켓몬: 공격 준비에 가까운(에너지가 필요한) 주력
@@ -497,6 +623,11 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 						v += 45
 					if pk != null and pk.stage == 2 and GBot._stage1Links(bc, fieldNames, pk.from):
 						v += 30
+					if smart.has("line") and pk != null and int(pk.stage) == 0:
+						var lv := GBot.lineValue(bc, d)
+						if lv > 0:
+							var onField := mine.filter(func(x): return GBot.top(bc, x).name == d.name).size()
+							v += lv if onField == 0 else (lv / 2 if onField == 1 else 0)
 					return v
 				var sorted: Array
 				if lose:
@@ -587,17 +718,45 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 		return strip(abil)
 	# 2) 벤치에 기본 포켓몬 (벤치 1칸은 남김), 진화
 	var bench = _pick(acts, "play", func(_m): return me.bench.size() < me.benchMax - 1)
+	if bench != null and (smart.has("line") or smart.has("hold")):
+		# 주력으로 자라는 기본 포켓몬부터. 벤치가 넉넉하면 특성도 없는 프라이즈 2장짜리는 패에 둠 (끌려 나와 잡히지 않게)
+		var plays: Array = acts.filter(func(a): return a.kind == "play")
+		if smart.has("hold") and me.bench.size() >= 3:
+			plays = plays.filter(func(a):
+				var hp = GBot._pk(GBot.card(bc, handCode.call(a.get("card"))))
+				return hp == null or not GCore.truthy(hp.rule) or hp.abilities.size() > 0)
+		if smart.has("line"):
+			plays = GCore.stable_sort(plays, func(a, b):
+				return GBot.lineValue(bc, GBot.card(bc, handCode.call(b.get("card")))) - GBot.lineValue(bc, GBot.card(bc, handCode.call(a.get("card")))))
+		bench = plays[0] if plays.size() > 0 else null
 	if bench != null:
 		return strip(bench)
 	var evo = _pick(acts, "evolve")
 	if evo != null:
 		return strip(evo)
+	# 어려움: 진화 뒤의 큰 기술까지 보고 고른 에너지 붙이기 (아래 트레이너스 중 패를 버리는 서포트 직전 또는 4번에서 씀)
+	var sAttach = _smartAttach(bc, me, opp, acts, hand) if smart.has("attach") else null
 	# 3) 트레이너스
 	var trainers: Array = acts.filter(func(a): return a.kind == "trainer")
+	if smart.has("order"):
+		# 아이템(찾기) 먼저 → 끌어내기 서포트 → 그 밖의 서포트 → 패를 새로 뽑는 서포트
+		var ord = func(m):
+			var d = GBot.card(bc, handCode.call(m.get("card")))
+			if d == null or d.get("trainer") != "supporter":
+				return 0
+			return 1 if d.name == "보스의 지령" else (3 if REDRAW.has(d.name) else 2)
+		trainers = GCore.stable_sort(trainers, func(a, b): return ord.call(a) - ord.call(b))
 	var gustNames := ["보스의 지령", "카운터 캐처", "프라임 캐처"]
 	for t in trainers:
 		var d = card(bc, handCode.call(t.get("card")))
 		var nm: String = d.name if d != null else ""
+		if gustNames.has(nm) and smart.has("gust"):
+			var now := koPrize(bc, me, opp, oppAct)
+			if opp.bench.any(func(b): return GBot.koPrize(bc, me, opp, b) > now):
+				return strip(t)
+			continue
+		if smart.has("order") and nm == "박사의 연구" and lowDeck:
+			continue
 		if gustNames.has(nm):
 			# 끌어낼 상대 벤치 중 지금 기술로 기절시킬 수 있는 것이 있을 때만
 			if actBest != null and act != null and missing(bc, act, actBest.cost).size() == 0 and opp.bench.any(func(b): return GBot.canKo(actBest.dmg, b) and not GBot.canKo(actBest.dmg, oppAct)):
@@ -622,7 +781,11 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 				continue
 		if d != null and d.get("trainer") == "stadium" and view.stadium != null:
 			continue
+		if sAttach != null and smart.has("order") and REDRAW.has(nm):
+			return strip(sAttach)
 		return strip(t)
+	if sAttach != null:
+		return strip(sAttach)
 	# 4) 에너지: 포켓몬마다 "가장 빨리 쓸 수 있는 기술"을 목표로, 그 기술에 필요한 에너지를 붙인다
 	#    배틀 포켓몬이 공격도 후퇴도 못 하면 배틀 포켓몬 우선
 	var attaches: Array = acts.filter(func(a): return a.kind == "attach")

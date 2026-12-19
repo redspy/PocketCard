@@ -18,7 +18,12 @@ var samples := 1            # 숨은 정보를 다르게 섞어 보는 횟수 (�
 var max_cands := 18         # 한 번에 비교할 후보 행동 수 상한
 var turn_cap := 30          # 시뮬레이션에서 한 차례 행동 수 상한
 var budget_ms := 1200       # 한 수 생각 시간 상한 (0 = 무제한). 넘으면 그때까지 본 후보 중에서 고름
-var _base_st := { "counted": { "turn": -1, "version": -1, "seat": -1, "n": 0 } }
+var smart := { "gust": true, "attach": true, "order": true, "line": true }   # 기본 수·시뮬레이션에 켜는 어려움 전용 두는 법 (GBot)
+var tac := true             # 이번 차례 수읽기 (GTactics): 이기는 순서는 바로 두고, 프라이즈를 얻는 순서는 후보에 넣음
+var win_ms := 400           # 이기는 순서를 찾는 시간 상한
+var gain_ms := 300          # 프라이즈를 얻는 순서를 찾는 시간 상한
+var tactics: GTactics
+var _base_st := _new_st()
 var _turn := { "turn": -1, "n": 0 }
 var last := {}              # 확인용: 마지막으로 비교한 후보·점수
 var stats := { "decisions": 0, "searched": 0, "sims": 0, "usec": 0, "maxUsec": 0, "timeouts": 0 }
@@ -26,6 +31,7 @@ var stats := { "decisions": 0, "searched": 0, "sims": 0, "usec": 0, "maxUsec": 0
 func _init(by_code: Dictionary, inf: Dictionary) -> void:
 	bc = by_code
 	info = inf
+	tactics = GTactics.new(bc, info)
 
 static func make(cat: Dictionary, inf: Dictionary) -> GHardBot:
 	return GHardBot.new(GBot.codeIndex(cat, inf.db), inf)
@@ -41,14 +47,23 @@ static func prewarm() -> void:
 		GEffects._reWhat2 = r2
 		GEffects._reWhat1 = r1
 
-static func _new_st() -> Dictionary:
-	return { "counted": { "turn": -1, "version": -1, "seat": -1, "n": 0 } }
+static func _new_st(sm := {}) -> Dictionary:
+	return { "counted": { "turn": -1, "version": -1, "seat": -1, "n": 0 }, "smart": sm }
 
 ## 실제 상태 state 에서 seat 가 둘 입력 (ClientInput) 또는 null. rng: 봇 난수 상태 (바뀜)
 func decide(state: Dictionary, seat: int, rng: Array):
 	var t0 := Time.get_ticks_usec()
 	stats.decisions += 1
+	if tac:
+		var nx = tactics.follow(state, seat)
+		if nx != null:
+			return nx
+		if _actor(state) == seat and not state.requests.any(func(r): return r.get("options") != null):
+			nx = tactics.find_win(state, seat, rng, win_ms)
+			if nx != null:
+				return nx
 	var view := GView.viewFor(state, seat, info)
+	_base_st.smart = smart
 	var base = GBot._aiMove(bc, _base_st, view, rng.duplicate())
 	if base == null or state.phase != "playing":
 		return base
@@ -60,11 +75,25 @@ func decide(state: Dictionary, seat: int, rng: Array):
 		return base   # 무한 반복 방지: 이번 차례는 보통 AI 에 맡김 (60번째에 턴 종료)
 	var req = GCore.find_first(view.requests, func(r): return r.player == seat and r.get("options") != null)
 	var cands: Array = _choice_cands(req, base, state, rng) if req != null else _move_cands(view, base, state)
+	if tac and req == null and base.type == "attack" and _kos(view, seat, int(base.index)):
+		# 상대 차례까지만 내다보면 "약한 포켓몬을 세워 두자"며 잡을 수 있는데 넘기는 수가 뽑힌다 → 넘기기는 후보에서 뺌
+		cands = cands.filter(func(c): return c.get("type") != "endTurn")
+	if tac and req == null and base.type in ["attack", "retreat", "endTurn"]:
+		# 준비가 끝나 공격·종료할 때: 프라이즈를 얻는 순서도 통째로 후보에 넣는다
+		var gains := tactics.find_gains(state, seat, rng, gain_ms, 12).filter(func(g): return g.prizes > 0 and g.inputs.size() > 1)
+		cands = [base] + gains.slice(0, 3).map(func(g): return { "macro": g.inputs }) + cands.slice(1)
+		t0 = Time.get_ticks_usec()
 	if cands.size() <= 1:
 		return base
 	stats.searched += 1
 	if v2:
-		return _race(cands, state, seat, rng, req, t0)
+		var pick := _race(cands, state, seat, rng, req, t0)
+		if not pick.has("macro"):
+			return pick
+		tactics.stat.gain += 1
+		tactics.commit(pick.macro, state)
+		var first = tactics.follow(state, seat)
+		return first if first != null else base
 	# 시간 제한 안에서 할 수 있는 만큼: 1회차는 후보 순서대로(0번 = 기본 수는 항상), 2회차부터는 남은 시간에
 	var deadline := t0 + budget_ms * 1000
 	var sums: Array = []
@@ -133,8 +162,7 @@ func _race(cands: Array, state: Dictionary, seat: int, rng: Array, req, t0: int)
 			if i > 0 and budget_ms > 0 and Time.get_ticks_usec() > deadline:
 				out_of_time = true
 				break
-			var gi = GMatch.toGameInput(cands[i], seat)
-			var r := GEngine.applyInput(det, gi, info, true) if gi != null else { "ok": false }
+			var r := _try(det, cands[i], seat)
 			if not r.ok:
 				dead.append(i)
 				continue
@@ -171,7 +199,21 @@ func _race(cands: Array, state: Dictionary, seat: int, rng: Array, req, t0: int)
 	last = { "cands": cands, "sums": sc.map(func(x): return _mean(x) * x.size()), "counts": sc.map(func(x): return x.size()), "best": best }
 	return cands[best]
 
+## 내 배틀 포켓몬의 i 번째 기술로 상대 배틀 포켓몬을 쓰러뜨릴 수 있는가
+func _kos(view: Dictionary, seat: int, i: int) -> bool:
+	var me: Dictionary = view.players[seat]
+	var opp: Dictionary = view.players[1 - seat]
+	return GBot.canKo(GBot.estimate(bc, me, opp, me.active, i), opp.active)
+
 const WIN2 := 8000.0
+
+## 후보 하나를 둔 상태 (순서 묶음이면 통째로)
+func _try(det: Dictionary, cand: Dictionary, seat: int) -> Dictionary:
+	if cand.has("macro"):
+		var e = tactics.replay(det, cand.macro, seat)
+		return { "ok": e != null, "state": e }
+	var gi = GMatch.toGameInput(cand, seat)
+	return GEngine.applyInput(det, gi, info, true) if gi != null else { "ok": false }
 
 ## 같은 회차끼리의 점수 차 (a − b)
 static func _diffs(a: Array, b: Array) -> Array:
@@ -327,7 +369,7 @@ static func _actor(s: Dictionary):
 
 ## 보통 AI 끼리 이번 차례 끝까지(opp_turn 이면 상대 차례 끝까지) 진행한 상태
 func _rollout(s: Dictionary, seat: int, rng: Array) -> Dictionary:
-	var sts: Array = [_new_st(), _new_st()]
+	var sts: Array = [_new_st(smart), _new_st(smart)]
 	var left := false
 	var steps := 0
 	var cur_turn: int = s.turnNumber

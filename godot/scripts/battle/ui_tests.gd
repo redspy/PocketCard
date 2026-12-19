@@ -31,6 +31,8 @@ static func run_all(host: Node) -> Array:
 	var fails: Array = []
 	if want.call("layout"):
 		fails.append_array(run_layout())
+	if want.call("hardai"):
+		fails.append_array(run_hard_ai())
 	if want.call("render"):
 		fails.append_array(await run_render(host))
 	if want.call("play"):
@@ -64,6 +66,64 @@ static func run_all(host: Node) -> Array:
 	if want.call("drag"):
 		for m in ["table", "hand"]:
 			fails.append_array(await run_play(host, m, "charizard", "gardevoir", "d2a9", true))
+	return fails
+
+## 어려움 AI 확인: 보통 AI 끼리 둔 판의 장면에서
+##   1) 마지막 공격 직전 → 이기는 수를 찾아 끝까지 두면 실제로 이기는가
+##   2) 공격으로 쓰러뜨릴 수 있는 장면 → 차례를 그냥 넘기지 않는가
+static func run_hard_ai(games := 8) -> Array:
+	var fails: Array = []
+	var d := LocalGame.data()
+	var cat: Dictionary = d.cat
+	var info: Dictionary = d.info
+	var decks: Array = cat.decks
+	var wins := 0
+	var found := 0
+	var kos := 0
+	for g in games:
+		var seed := "%08x%08x%08x%08x" % [g + 1, 7, 11, 13]
+		var m := GMatch.new({ "seed": seed, "players": [
+			{ "deckId": decks[g % decks.size()].id, "cards": GMatch.buildDeck(cat, decks[g % decks.size()].id) },
+			{ "deckId": decks[(g + 3) % decks.size()].id, "cards": GMatch.buildDeck(cat, decks[(g + 3) % decks.size()].id) }] }, info)
+		var bots: Array = [GBot.makeAiBot(cat, info.db), GBot.makeAiBot(cat, info.db)]
+		var rng := GRng.seedRng(seed)
+		var shots: Array = []   # 공격 직전 장면
+		for guard in 3000:
+			var who = GHardBot._actor(m.state)
+			if m.state.phase == "ended" or who == null:
+				break
+			var inp = bots[who].call(GView.viewFor(m.state, who, info), rng)
+			if inp != null and inp.type == "attack":
+				shots.append({ "s": m.state.duplicate(true), "who": who, "i": int(inp.index) })
+			if inp == null or not m.submit(who, inp).ok:
+				break
+		if m.state.phase != "ended" or shots.is_empty():
+			fails.append("어려움 AI: 판 %d 가 끝나지 않음" % g)
+			continue
+		var hard := GHardBot.make(cat, info)
+		hard.budget_ms = 150
+		var end = shots[-1]
+		if m.state.result.get("winner") == end.who and int(m.state.turnNumber) == int(end.s.turnNumber):
+			wins += 1
+			var plan: Array = []
+			var first = hard.tactics.find_win(end.s, end.who, GRng.seedRng(seed), 5000)
+			if first != null:
+				found += 1
+				plan = [first] + hard.tactics.plan
+				var e = hard.tactics.replay(end.s, plan, end.who)
+				if e == null or e.phase != "ended" or e.result.get("winner") != end.who:
+					fails.append("어려움 AI: 판 %d 에서 찾은 이기는 수로 이기지 못함" % g)
+		for sh in shots.slice(0, 5):
+			if not hard._kos(GView.viewFor(sh.s, sh.who, info), sh.who, sh.i):
+				continue
+			kos += 1
+			hard.tactics.plan = []
+			var mv = hard.decide(sh.s, sh.who, GRng.seedRng(seed))
+			if mv == null or mv.type == "endTurn":
+				fails.append("어려움 AI: 판 %d 턴 %d 에서 쓰러뜨릴 수 있는데 넘김" % [g, int(sh.s.turnNumber)])
+	if wins == 0 or found < wins:
+		fails.append("어려움 AI: 이기는 수 %d/%d 만 찾음" % [found, wins])
+	print("[ui-tests] 어려움 AI: 이기는 수 %d/%d, 쓰러뜨릴 수 있는 장면 %d개에서 넘김 없음 확인, 문제 %d개" % [found, wins, kos, fails.size()])
 	return fails
 
 # ───────────────────────── 오프라인 게임 도우미 ─────────────────────────
