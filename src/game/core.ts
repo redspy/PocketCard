@@ -323,8 +323,14 @@ export function canPay(units: EUnit[], cost: EType[]): boolean {
 export function attackCost(ctx: Ctx, slot: PokemonSlot, seat: Seat, cost: EType[], attackJa: string): EType[] {
   let c = [...cost];
   const d = slotData(ctx, slot).pokemon!;
-  const dropOne = () => { const i = c.lastIndexOf('C'); if (i >= 0) c.splice(i, 1); else c.pop(); };
-  if (toolName(ctx, slot) === '반짝이는 결정' && d.tera) dropOne();
+  // 반짝이는 결정: 1개 적어짐 (어느 타입이든) → 지금 붙은 에너지로 낼 수 있게 되는 것을 뺀다. 없으면 무색, 그다음 마지막 것
+  if (toolName(ctx, slot) === '반짝이는 결정' && d.tera && c.length) {
+    const units = provided(ctx, slot);
+    const without = (i: number) => c.filter((_, j) => j !== i);
+    const i = c.findIndex((_, k) => canPay(units, without(k)));
+    const ci = c.lastIndexOf('C');
+    c = without(i >= 0 ? i : ci >= 0 ? ci : c.length - 1);
+  }
   // 윽우지 "로스트 프로바이드": 로스트존 4장 이상이면 기술 에너지가 모두 없어짐
   if (hasAbility(ctx, slot, '로스트 프로바이드') && ctx.s.players[seat].lost.length >= 4) return [];
   // 드래피온 V "와일드스타일": 상대 필드의 일격·연격·퓨전 포켓몬 수만큼 무색 에너지가 적어짐

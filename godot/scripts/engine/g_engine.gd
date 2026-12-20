@@ -211,10 +211,10 @@ static func endGame(ctx: Dictionary, winner, reason: String) -> void:
 static func _frame_endTurn(ctx: Dictionary, f: Dictionary) -> void:
 	var s: Dictionary = ctx.s
 	if f.step == 0:
-		# 차례가 끝날 때: 기술머신 에볼루션 트래쉬
+		# 차례가 끝날 때: 기술머신 에볼루션 트래쉬 (재밍타워가 있으면 이 효과도 없어져 남는다 — 공식 Q&A)
 		for slot in GCore.slotsOf(s, f.player):
 			var t = GCore.toolOf(ctx, slot)
-			if t != null and GCore.nameOf(ctx, t) == "기술머신 에볼루션":
+			if t != null and GCore.toolName(ctx, slot) == "기술머신 에볼루션":
 				GCore.moveCard(ctx, t, { "zone": "discard", "player": f.player })
 		s.inCheckup = true
 		s.attackCtx = null   # 이 차례의 기술은 끝남 (포켓몬 체크의 기절은 기술로 인한 것이 아님)
@@ -552,8 +552,9 @@ static func legalMoves(s: Dictionary, seat: int, info: Dictionary) -> Array:
 		if def.has("can") and GCore.truthy(def.can.call(ctx, seat, sl)):
 			continue
 		out.append(_mv({ "type": "ability", "player": seat, "sid": sl.sid }, "ability", "특성: %s %s" % [GCore.slotName(ctx, sl), ab.name if ab.name != "" else ab.nameJa], null, sl.sid))
-	# 하늘의 봉인석: 붙인 '포켓몬 V'가 VSTAR 파워 [스타오더] 를 쓸 수 있다 (대전 중 1번)
-	if not p.vstarUsed and GCore.stadiumName(ctx) != "정상으로 가는 눈길":
+	# 하늘의 봉인석: 붙인 '포켓몬 V'가 VSTAR 파워 [스타오더] 를 쓸 수 있다 (대전 중 1번).
+	# 도구가 주는 특성이라 정상으로 가는 눈길이 있어도 쓸 수 있다 (공식 Q&A)
+	if not p.vstarUsed:
 		for sl in slots:
 			var sd := GCore.slotData(ctx, sl)
 			var r = sd.pokemon.get("rule") if sd.has("pokemon") else null

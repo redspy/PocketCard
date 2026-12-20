@@ -1019,13 +1019,15 @@ export const ATTACKS: Record<string, AttackDef> = {
     const a = atkSlot(c, f)!;
     if (f.step === 0) {
       hit(c, f, base(f));
-      if (energiesOf(c, a).length < 3 || !c.s.players[other(f.player)].bench.length) return done(c, f);
-      return seq(c, f, 1, [['yesno', { prompt: '에너지 3개를 덱으로 되돌리고 상대 벤치에 120 데미지를 줄까요?', save: 'answer' }]]);
+      // 반짝이는 결정으로 에너지 2개만 붙어 있으면 2개를 되돌려도 된다 (공식 Q&A)
+      const n = Math.min(3, energiesOf(c, a).length);
+      if (n < 2 || !c.s.players[other(f.player)].bench.length) return done(c, f);
+      return seq(c, f, 1, [['yesno', { prompt: `에너지 ${n}개를 덱으로 되돌리고 상대 벤치에 120 데미지를 줄까요?`, save: 'answer' }]]);
     }
     if (f.step === 1) {
       if (f.data.answer !== 'yes') return done(c, f);
       const ens = energiesOf(c, a);
-      return ask(c, f, 2, f.player, 'pickCards', ens, 3, 3, '덱으로 되돌릴 에너지 3개', { cards: cardsOf(c, ens) });
+      return ask(c, f, 2, f.player, 'pickCards', ens, 3, 3, `덱으로 되돌릴 에너지 ${Math.min(3, ens.length)}개`, { cards: cardsOf(c, ens) });
     }
     if (f.step === 2) {
       for (const e of f.picks!) moveCard(c, e, { zone: 'deck', player: f.player, position: 'top' });

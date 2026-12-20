@@ -1,7 +1,7 @@
 // 규칙 시나리오 테스트: 필드를 직접 꾸며 핵심 규칙을 확인 (공식 규칙서 기준)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyInput, createGame, legalMoves } from '../../src/game/engine.ts';
+import { applyInput, createGame, legalMoves, maxHp, retreatCost } from '../../src/game/engine.ts';
 import { findSlot, newSlot } from '../../src/game/core.ts';
 import type { GameState, PokemonSlot, Seat } from '../../src/game/types.ts';
 import { makeAiBot } from '../../src/game/bot.ts';
@@ -22,6 +22,7 @@ function scenario(decks: [string, string], a: SideSpec, b: SideSpec, opts: { tur
     if (i < 0) throw new Error(`덱에 ${ruleId} 없음 (${seat})`);
     return p.deck.splice(i, 1)[0];
   };
+  if (opts.stadium) { const [seat, id] = opts.stadium; s.stadium = take(seat, id); }
   for (const [seat, spec] of [[0, a], [1, b]] as [Seat, SideSpec][]) {
     const p = s.players[seat];
     p.turns = opts.turns?.[seat] ?? 3;
@@ -41,7 +42,6 @@ function scenario(decks: [string, string], a: SideSpec, b: SideSpec, opts: { tur
     p.deck = p.deck.filter((iid) => !tr.includes(iid));
     p.prizes = tr;
   }
-  if (opts.stadium) { const [seat, id] = opts.stadium; s.stadium = take(seat, id); }
   return s;
 }
 const act = (s: GameState, seat: Seat, input: Record<string, unknown>) => applyInput(s, { ...input, player: seat } as never, info);
@@ -416,4 +416,85 @@ test('봇: 후퇴 비용을 딱 채울 만큼만 골라 같은 질문이 되풀�
   assert.equal(inp.picks.length, 1);
   st = pick(st, () => inp.picks);
   assert.ok(!st.requests.some((r) => r.prompt.includes('개 분량')), '후퇴가 끝남');
+});
+
+// ───────────── 포켓몬의 도구 (8종) ─────────────
+const ctxOf = (s: GameState) => ({ s, ev: [], info }) as never;
+const canAttack = (s: GameState, ja: string) => legalMoves(s, 0, info).some((m) => m.kind === 'attack' && (m.input as { index: number }).index === attackIndex(s, 0, ja));
+const damageOf = (r: { events: { type: string }[] }) => (r.events.find((e) => e.type === 'damage') as { amount: number } | undefined)?.amount ?? 0;
+
+test('용기의부적: 기본 포켓몬만 최대 HP +50, 데미지는 그대로 / 진화·재밍타워면 +50 이 없어짐', () => {
+  const base = scenario(['gardevoir', 'flareon'], { active: 'M1S_040', hand: ['SV2D_067', 'M1S_041'], damage: 20 }, { active: 'SV7_130' });
+  const hp0 = maxHp(ctxOf(base), base.players[0].active!);
+  const tool = legalMoves(base, 0, info).find((m) => m.kind === 'tool')!;
+  let st = act(base, 0, tool.input as never).state;
+  assert.equal(maxHp(ctxOf(st), st.players[0].active!), hp0 + 50);
+  assert.equal(st.players[0].active!.damage, 20, '붙여도 받은 데미지는 그대로');
+  const evo = legalMoves(st, 0, info).find((m) => m.kind === 'evolve')!;
+  st = settle(act(st, 0, evo.input as never).state);
+  assert.equal(maxHp(ctxOf(st), st.players[0].active!), info.db['M1S_041'].pokemon!.hp, '1진화는 +50 없음');
+  assert.equal(st.players[0].active!.damage, 20);
+  const jam = scenario(['gardevoir', 'flareon'], { active: 'M1S_040', tool: 'SV2D_067' }, { active: 'SV7_130' }, { stadium: [1, 'SV6_099'] });
+  assert.equal(maxHp(ctxOf(jam), jam.players[0].active!), hp0, '재밍타워: 도구 효과 없음');
+});
+
+test('풍선: 후퇴 비용 −2 (0 밑으로는 안 내려감) / 부스트에너지 미래: 미래 포켓몬만 후퇴 0·데미지 +20', () => {
+  const cost = (id: string, tool?: string) => { const s = scenario(['pachirisu', 'gardevoir'], { active: id, tool }, { active: 'SV1S_028' }); return retreatCost(ctxOf(s), s.players[0].active!, 0); };
+  assert.equal(cost('SV4M_027'), 4);
+  assert.equal(cost('SV4M_027', 'MC_689'), 2);
+  assert.equal(cost('SV1V_037', 'MC_689'), 0);
+  assert.equal(cost('SV4M_027', 'SV5M_064'), 0, '무쇠손 ex 는 미래');
+  assert.equal(cost('SV1V_037', 'SV5M_064'), 1, '이 미라이돈 ex 는 카드에 미래 표시가 없음');
+  const dmg = (id: string, ja: string, tool?: string) => { const s = scenario(['pachirisu', 'gardevoir'], { active: id, energy: ['SV1V_108', 'SV1V_108', 'SV1V_108'], tool }, { active: 'SV1S_028' }); return damageOf(act(s, 0, { type: 'attack', index: attackIndex(s, 0, ja) })); };
+  assert.equal(dmg('SV4M_027', 'アームプレス', 'SV5M_064'), dmg('SV4M_027', 'アームプレス') + 20);
+  assert.equal(dmg('SV1V_037', 'フォトンブラスター', 'SV5M_064'), dmg('SV1V_037', 'フォトンブラスター'));
+});
+
+test('오기머리띠: 내 사이드가 더 많이 남았을 때만 +30', () => {
+  const dmg = (tool: boolean, behind: boolean) => {
+    const s = scenario(['gholdengo', 'gardevoir'], { active: 'M1L_026', energy: ['SV1S_108', 'SV1S_108'], bench: ['M1L_027'], tool: tool ? 'SV1S_072' : undefined }, { active: 'M1S_040' });
+    if (behind) s.players[1].hand.push(s.players[1].prizes[0]!), s.players[1].prizes[0] = null;
+    return damageOf(act(s, 0, { type: 'attack', index: attackIndex(s, 0, 'パワージェム') }));
+  };
+  assert.equal(dmg(true, false), dmg(false, false), '같으면 그대로');
+  assert.equal(dmg(true, true), dmg(false, true) + 30);
+});
+
+test('반짝이는 결정: 테라스탈의 기술 에너지를 어느 타입이든 1개 적게', () => {
+  const s = (energy: string[], tool = true, active = 'SV8a_202') => scenario(['flareon', 'gardevoir'], { active, energy, tool: tool ? 'SV8a_157' : undefined }, { active: 'SV1S_028', bench: ['M1S_040'] });
+  const [R, W, L, G] = ['SV3_141', 'SV2P_099', 'SV1V_108', 'SV2D_099'];
+  // 카닐리언 = 불꽃·물·번개
+  for (const e of [[R, W], [R, L], [W, L]]) { assert.ok(canAttack(s(e), 'カーネリアン'), e.join()); assert.ok(!canAttack(s(e, false), 'カーネリアン')); }
+  assert.ok(!canAttack(s([R, G]), 'カーネリアン'), '두 개가 모자라면 안 됨');
+  // 버닝차지 = 불꽃·무색 → 아무 에너지 1개
+  assert.ok(canAttack(s([W]), 'バーニングチャージ'));
+  assert.ok(!canAttack(s([]), 'バーニングチャージ'));
+  // 격류펌프: 에너지 2개로 쓰고 2개를 되돌려 벤치 120 (공식 Q&A)
+  const p = s([W, G], true, 'SV6_127');
+  let st = act(p, 0, { type: 'attack', index: attackIndex(p, 0, 'げきりゅうポンプ') }).state;
+  const yn = st.requests[0];
+  assert.ok(yn?.prompt.includes('에너지 2개를 덱으로'), yn?.prompt);
+  st = act(st, 0, { type: 'choice', requestId: yn.id, picks: ['yes'] }).state;
+  const rq = st.requests[0];
+  assert.equal(rq.min, 2);
+  st = settle(act(st, 0, { type: 'choice', requestId: rq.id, picks: rq.options }).state);
+  checkInvariants(st, [60, 60]);
+});
+
+test('기술머신 에볼루션: 차례 끝에 트래쉬, 재밍타워가 있으면 기술도 못 쓰고 트래쉬도 안 함', () => {
+  const end = (jam: boolean) => {
+    const s = scenario(['gardevoir', 'flareon'], { active: 'M1S_040', energy: ['SV2a_210'], tool: 'SV4M_061', bench: ['M1S_040'] }, { active: 'SV7_130' }, jam ? { stadium: [1, 'SV6_099'] } : {});
+    const n = legalMoves(s, 0, info).filter((m) => m.kind === 'attack').length;
+    const st = settle(act(s, 0, { type: 'endTurn' }).state);
+    return [n, st.players[0].active!.attached.some((x) => st.cards[x].ruleId === 'SV4M_061')] as const;
+  };
+  const [n0, left0] = end(false), [n1, left1] = end(true);
+  assert.equal(n0, n1 + 1);
+  assert.equal(left0, false);
+  assert.equal(left1, true);
+});
+
+test('하늘의 봉인석: 정상으로 가는 눈길이 있어도 스타오더를 쓸 수 있다', () => {
+  const s = scenario(['gardevoir23', 'giratina'], { active: 'S12a_067', tool: 'S12a_147' }, { active: 'S12a_110' }, { stadium: [1, 'SVB_027'] });
+  assert.ok(legalMoves(s, 0, info).some((m) => (m.input as { tool?: boolean }).tool));
 });

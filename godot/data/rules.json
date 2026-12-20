@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-11-19T21:34:49.164Z",
+ "generated": "2026-12-20T03:26:48.011Z",
  "cards": {
   "SV7_076": {
    "id": "SV7_076",
@@ -2470,7 +2470,7 @@
     "retreat": 1,
     "rule": "ex",
     "tera": false,
-    "future": true,
+    "future": false,
     "attacks": [
      {
       "name": "포톤블래스터",
@@ -2509,7 +2509,7 @@
     "retreat": 1,
     "rule": "ex",
     "tera": false,
-    "future": true,
+    "future": false,
     "attacks": [
      {
       "name": "포톤블래스터",

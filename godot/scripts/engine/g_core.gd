@@ -516,12 +516,17 @@ static func canPay(units: Array, cost: Array) -> bool:
 static func attackCost(ctx: Dictionary, slot: Dictionary, seat: int, cost: Array, attack_ja: String) -> Array:
 	var c := cost.duplicate()
 	var d: Dictionary = slotData(ctx, slot).pokemon
-	if toolName(ctx, slot) == "반짝이는 결정" and d.tera:
-		var i := c.rfind("C")
-		if i >= 0:
-			c.remove_at(i)
-		else:
-			c.pop_back()
+	# 반짝이는 결정: 1개 적어짐 (어느 타입이든) → 지금 붙은 에너지로 낼 수 있게 되는 것을 뺀다. 없으면 무색, 그다음 마지막 것
+	if toolName(ctx, slot) == "반짝이는 결정" and d.tera and not c.is_empty():
+		var units := provided(ctx, slot)
+		var i := c.rfind("C") if c.has("C") else c.size() - 1
+		for k in c.size():
+			var rest := c.duplicate()
+			rest.remove_at(k)
+			if canPay(units, rest):
+				i = k
+				break
+		c.remove_at(i)
 	# 윽우지 "로스트 프로바이드": 로스트존 4장 이상이면 기술 에너지가 모두 없어짐
 	if hasAbility(ctx, slot, "로스트 프로바이드") and ctx.s.players[seat].lost.size() >= 4:
 		return []

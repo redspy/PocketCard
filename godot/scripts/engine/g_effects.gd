@@ -1565,17 +1565,19 @@ static func _initAttacks() -> void:
 		var a = GEffects.atkSlot(c, f)
 		if f.step == 0:
 			GEffects.hit(c, f, GEffects.base(f))
-			if GCore.energiesOf(c, a).size() < 3 or c.s.players[GCore.other(f.player)].bench.is_empty():
+			# 반짝이는 결정으로 에너지 2개만 붙어 있으면 2개를 되돌려도 된다 (공식 Q&A)
+			var n := mini(3, GCore.energiesOf(c, a).size())
+			if n < 2 or c.s.players[GCore.other(f.player)].bench.is_empty():
 				GEffects.done(c, f)
 				return
-			GEffects.seq(c, f, 1, [["yesno", { "prompt": "에너지 3개를 덱으로 되돌리고 상대 벤치에 120 데미지를 줄까요?", "save": "answer" }]])
+			GEffects.seq(c, f, 1, [["yesno", { "prompt": "에너지 %d개를 덱으로 되돌리고 상대 벤치에 120 데미지를 줄까요?" % n, "save": "answer" }]])
 			return
 		if f.step == 1:
 			if f.data.get("answer") != "yes":
 				GEffects.done(c, f)
 				return
 			var ens: Array = GCore.energiesOf(c, a)
-			GCore.ask(c, f, 2, f.player, "pickCards", ens, 3, 3, "덱으로 되돌릴 에너지 3개", { "cards": GEffects.cardsOf(c, ens) })
+			GCore.ask(c, f, 2, f.player, "pickCards", ens, 3, 3, "덱으로 되돌릴 에너지 %d개" % mini(3, ens.size()), { "cards": GEffects.cardsOf(c, ens) })
 			return
 		if f.step == 2:
 			for e in f.picks:

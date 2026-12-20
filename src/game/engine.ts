@@ -194,10 +194,10 @@ function endGame(ctx: Ctx, winner: Seat | null, reason: string) {
 FRAMES.endTurn = (ctx, f) => {
   const { s } = ctx;
   if (f.step === 0) {
-    // 차례가 끝날 때: 기술머신 에볼루션 트래쉬
+    // 차례가 끝날 때: 기술머신 에볼루션 트래쉬 (재밍타워가 있으면 이 효과도 없어져 남는다 — 공식 Q&A)
     for (const slot of slotsOf(s, f.player)) {
       const t = toolOf(ctx, slot);
-      if (t && nameOf(ctx, t) === '기술머신 에볼루션') moveCard(ctx, t, { zone: 'discard', player: f.player });
+      if (t && toolName(ctx, slot) === '기술머신 에볼루션') moveCard(ctx, t, { zone: 'discard', player: f.player });
     }
     s.inCheckup = true;
     s.attackCtx = null;   // 이 차례의 기술은 끝남 (포켓몬 체크의 기절은 기술로 인한 것이 아님)
@@ -476,8 +476,9 @@ export function legalMoves(s: GameState, seat: Seat, info: CardInfo): LegalMove[
     if (def.can && def.can(ctx, seat, sl)) continue;
     out.push({ input: { type: 'ability', player: seat, sid: sl.sid }, kind: 'ability', label: `특성: ${slotName(ctx, sl)} ${ab.name || ab.nameJa}`, target: sl.sid });
   }
-  // 하늘의 봉인석: 붙인 「포켓몬 V」가 VSTAR 파워 [스타오더] 를 쓸 수 있다 (대전 중 1번)
-  if (!p.vstarUsed && stadiumName(ctx) !== '정상으로 가는 눈길') {
+  // 하늘의 봉인석: 붙인 「포켓몬 V」가 VSTAR 파워 [스타오더] 를 쓸 수 있다 (대전 중 1번).
+  // 도구가 주는 특성이라 정상으로 가는 눈길이 있어도 쓸 수 있다 (공식 Q&A)
+  if (!p.vstarUsed) {
     for (const sl of slots) {
       const r = slotData(ctx, sl).pokemon?.rule;
       if (sl.faceDown || toolName(ctx, sl) !== '하늘의 봉인석' || (r !== 'V' && r !== 'VMAX' && r !== 'VSTAR')) continue;
