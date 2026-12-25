@@ -8,7 +8,7 @@ import { buildCatalog, buildDeck, cardInfo } from '../../src/game/catalog.ts';
 import type { RawDecks } from '../../src/game/catalog.ts';
 import { prizeValue } from '../../src/game/cardData.ts';
 import { applyInput, countCards, createGame, legalMoves } from '../../src/game/engine.ts';
-import { newSlot } from '../../src/game/core.ts';
+import { maxHp, newSlot } from '../../src/game/core.ts';
 import type { CardInfo, GameState, PokemonSlot, Seat } from '../../src/game/types.ts';
 
 // 덱 뷰어 전용 덱도 포함한 카탈로그 (playable 무시)
@@ -328,4 +328,60 @@ test('세레나(포켓몬 V 끌어내기) · 모란(기본 포켓몬과 붙은 �
   assert.equal(st3.players[0].deck.length, deck0 + 4 - 0, '포켓몬 + 에너지 3장이 덱으로');
   assert.equal(info.db[st3.cards[st3.players[0].active!.stack[0]].ruleId].name, '랄토스', '벤치의 포켓몬이 배틀로');
   assert.deepEqual(total(st3), [60, 60]);
+});
+
+// ── 후딘 (alakazam) · 메가루카리오Z ex (lucario), 2026-12 ──
+test('윤겔라 → 후딘 사이코드로(패에서 진화하면 3장) · 핸드파워(패 × 2 카운터) · 히어로 망토(최대 HP +100)', () => {
+  const s = scenario(['alakazam', 'lucario'], { active: 'M1S_037', energy: ['SV2a_210'], hand: ['M1S_038'] }, { active: 'M7_057', tool: 'SV5M_066' });
+  const evo = legalMoves(s, 0, info).find((m) => m.kind === 'evolve')!;
+  let st = act(s, 0, evo.input).state;
+  st = answer(st, 0, ['yes']);
+  assert.equal(st.players[0].hand.length, 3, '사이코드로 3장');
+  st = act(st, 0, { type: 'attack', index: atk(st, 0, 'ハンドパワー') }).state;
+  assert.equal(st.players[1].active!.damage, 60, '패 3장 × 2 = 카운터 6개 (강철 약점·저항력 없음)');
+  assert.equal(maxHp({ s: st, ev: [], info }, st.players[1].active!), 430, '330 + 히어로 망토 100');
+});
+
+test('노고고치 도주 드로: 3장 뽑고 자기와 붙은 카드를 덱으로 · 메탕구 메탈 메이커: 덱 위 4장 중 강철 에너지를 붙이고 나머지는 덱 아래', () => {
+  const s = scenario(['alakazam', 'lucario'], { active: 'M1S_036', bench: ['SV5K_057'] }, { active: 'SVM_064' });
+  const deck0 = s.players[0].deck.length;
+  let st = act(s, 0, legalMoves(s, 0, info).find((m) => m.kind === 'ability')!.input).state;
+  assert.equal(st.players[0].hand.length, 3);
+  assert.equal(st.players[0].bench.length, 0);
+  assert.equal(st.players[0].deck.length, deck0 - 3 + 1);
+  assert.deepEqual(total(st), [60, 60]);
+  const s2 = scenario(['lucario', 'alakazam'], { active: 'SV5M_047' }, { active: 'M1S_036' });
+  const p = s2.players[0];
+  const ens = p.deck.filter((x) => s2.cards[x].ruleId === 'SV4M_095').slice(0, 2);
+  const others = p.deck.filter((x) => s2.cards[x].ruleId !== 'SV4M_095').slice(0, 2);
+  p.deck = [ens[0], others[0], ens[1], others[1], ...p.deck.filter((x) => !ens.includes(x) && !others.includes(x))];
+  let st2 = act(s2, 0, legalMoves(s2, 0, info).find((m) => m.kind === 'ability')!.input).state;
+  st2 = answer(st2, 0, (r) => r.options);
+  st2 = settle(st2);
+  assert.equal(st2.players[0].active!.attached.length, 2, '강철 에너지 2장');
+  assert.deepEqual(st2.players[0].deck.slice(-2).map((x) => st2.cards[x].ruleId), others.map((x) => s2.cards[x].ruleId), '나머지는 덱 아래');
+  assert.deepEqual(total(st2), [60, 60]);
+});
+
+test('댄싱피스트(포켓몬 ex 에게 +120) + 코르니의 진심(상대가 가져간 사이드 1장당 +20) · 릴리에의 진주(사이드 1장 적게)', () => {
+  const s = scenario(['lucario', 'alakazam'], { active: 'M7_057', energy: ['SV4M_095', 'SV4M_095'], hand: ['M7_077'] }, { active: 'SV9_079' });
+  s.players[1].prizes.pop();   // 상대가 사이드 1장을 가져간 상태
+  let st = act(s, 0, { type: 'play', card: handOf(s, 0, 'M7_077') }).state;
+  st = act(st, 0, { type: 'attack', index: atk(st, 0, '댄싱피스트') }).state;
+  assert.equal(st.players[1].active!.damage, 260, '120 + 120 + 20');
+  const s2 = scenario(['lucario', 'alakazam'], { active: 'M7_057', energy: ['SV4M_095', 'SV4M_095'] }, { active: 'SV9_033', tool: 'SV9_092' });
+  const st2 = act(s2, 0, { type: 'attack', index: atk(s2, 0, '댄싱피스트') }).state;
+  assert.equal(st2.requests.find((r) => r.kind === 'takePrize')!.min, 1, 'ex 2장 - 진주 1장');
+});
+
+test('쉐이미 꽃 커튼: 룰 없는 벤치는 기술 데미지 0 · 배틀 콜로세움: 상대 효과로 벤치에 카운터 안 올라감', () => {
+  const s = scenario(['dragapult', 'alakazam'], { active: 'SV6_120', energy: ['SV3_141', 'SV2a_210'] }, { active: 'M1S_036', bench: ['SV9a_006', 'SV9_078'] }, { stadium: [1, 'M2_079'] });
+  let st = act(s, 0, { type: 'attack', index: atk(s, 0, 'ファントムダイブ') }).state;
+  st = settle(st);
+  assert.ok(st.players[1].bench.every((b) => b.damage === 0), '콜로세움: 벤치 카운터 0');
+  assert.ok(st.players[1].active!.damage > 0 || st.players[1].discard.length > 0, '배틀 포켓몬은 데미지');
+  const s2 = scenario(['dragapult', 'alakazam'], { active: 'SV6a_089', energy: ['SV2a_210', 'SV3_141', 'SV5K_071'] }, { active: 'M1S_036', bench: ['SV9a_006', 'SV9_078'] });
+  let st2 = act(s2, 0, { type: 'attack', index: atk(s2, 0, 'クルーエルアロー') }).state;
+  st2 = answer(st2, 0, [st2.players[1].bench[1].sid]);
+  assert.equal(st2.players[1].bench[1].damage, 0, '꽃 커튼: 노고치는 데미지 0');
 });

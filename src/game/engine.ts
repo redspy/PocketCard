@@ -4,7 +4,7 @@
 // - 효과·절차는 프레임 스택(state.stack)에서 실행. 선택이 필요하면 멈추고 요청을 보낸 뒤 답이 오면 이어서 실행
 import { prizeValue } from './cardData.ts';
 import {
-  BENCH_MAX, abilityActive, ask, attackCost, canPay, clearSlot, dataOf, drawOne, emit, energiesOf, findSlot, flip, hasAbility, inst, maxHp, moveCard,
+  drawN, BENCH_MAX, abilityActive, ask, attackCost, canPay, clearSlot, dataOf, drawOne, emit, energiesOf, findSlot, flip, hasAbility, inst, maxHp, moveCard,
   nameOf, newId, note, other, playerHasEffect, prizesLeft, provided, putCounters, remainingHp, request, retreatCost, shuffleDeck,
   slotData, slotHasEffect, slotName, slotsOf, specialEnergyOff, stadiumName, switchActive, toolName, toolOf, topOf,
 } from './core.ts';
@@ -246,6 +246,8 @@ FRAMES.koCheck = (ctx, f) => {
         const byAttack = wasActive && !!s.attackCtx && s.attackCtx.seat !== seat && s.attackCtx.damaged.includes(slot.sid);
         // 이 기술로 상대 배틀 포켓몬을 기절시켰을 때의 추가 사이드 (무쇠손 ex, 브라이어)
         if (byAttack) n += s.attackCtx!.extraPrizes;
+        // 릴리에의 진주: 릴리에의 포켓몬이 상대 기술의 데미지로 기절하면 사이드 1장 적게
+        if (byAttack && toolName(ctx, slot) === '릴리에의 진주' && d.name.startsWith('릴리에의')) n -= 1;
         // 하늘의 봉인석 [스타오더]: 기본 포켓몬 V 의 기술로 VSTAR·VMAX 를 기절시키면 +1
         if (byAttack && s.attackCtx && !s.inCheckup && playerHasEffect(s, s.attackCtx.seat, 'starOrder')
           && (d.pokemon?.rule === 'VSTAR' || d.pokemon?.rule === 'VMAX')) {
@@ -695,6 +697,10 @@ function playCard(ctx: Ctx, seat: Seat, iid: string, target?: string) {
       const t = findSlot(s, target!);
       if (t && !t.active) { switchActive(ctx, seat, t.slot.sid); note(ctx, '제트 에너지: 배틀 포켓몬과 교체'); }
     }
+    if (d.name === '리치 에너지' && !specialEnergyOff(ctx)) drawN(ctx, seat, 4);
+    const tp = findSlot(s, target!);
+    if (d.name === '텔레패스 초 에너지' && !specialEnergyOff(ctx) && tp && slotData(ctx, tp.slot).pokemon?.type === 'P' && p.deck.length && p.bench.length < p.benchMax)
+      s.stack.push({ id: newId(s, 'f'), kind: 'search', step: 0, player: seat, data: { from: 'deck', filter: { kind: 'pokemon', stage: 0, ptype: 'P' }, max: 2, to: 'bench', prompt: '텔레패스 초 에너지: 벤치에 낼 초 타입 기본 포켓몬을 2장까지 고르세요.', src: '특수 에너지 [텔레패스 초 에너지]' } });
     if (d.name === '캡쳐 에너지' && !specialEnergyOff(ctx) && p.deck.length && p.bench.length < p.benchMax)
       s.stack.push({ id: newId(s, 'f'), kind: 'search', step: 0, player: seat, data: { from: 'deck', filter: { kind: 'pokemon', stage: 0 }, max: 1, to: 'bench', prompt: '캡쳐 에너지: 벤치에 낼 기본 포켓몬을 고르세요.', src: '특수 에너지 [캡쳐 에너지]' } });
     return;

@@ -267,6 +267,7 @@ export function maxHp(ctx: Ctx, slot: PokemonSlot): number {
   let hp = p.hp;
   if (toolName(ctx, slot) === '용기의부적' && p.stage === 0) hp += 50;
   if (stadiumName(ctx) === '그래비티 마운틴' && p.stage === 2) hp -= 30;
+  if (toolName(ctx, slot) === '히어로 망토') hp += 100;
   return hp;
 }
 export const remainingHp = (ctx: Ctx, slot: PokemonSlot) => maxHp(ctx, slot) - slot.damage;
@@ -294,7 +295,8 @@ export function provided(ctx: Ctx, slot: PokemonSlot): EUnit[] {
     if (d.energy?.basic && d.energy.type) { out.push(d.energy.type); continue; }
     if (specialEnergyOff(ctx)) { out.push('C'); continue; }
     switch (d.name) {
-      case '제트 에너지': case '캡쳐 에너지': out.push('C'); break;
+      case '제트 에너지': case '캡쳐 에너지': case '리치 에너지': out.push('C'); break;
+      case '텔레패스 초 에너지': out.push('P'); break;
       case '일격 에너지': out.push('FD'); break;
       case '루미너스 에너지': out.push(specials.length > 1 ? 'C' : '*'); break;
       case '네오 어퍼 에너지': if (stage === 2) out.push('*', '*'); else out.push('C'); break;
@@ -370,7 +372,9 @@ export function dealAttackDamage(ctx: Ctx, seat: Seat, atk: PokemonSlot, target:
   if (!tActive && td.tera) { note(ctx, `${slotName(ctx, target)}: 테라스탈 — 벤치에서는 기술 데미지를 받지 않음`); return 0; }
   const onOppActive = tActive && tOwner !== seat;
   // 뮤 "벤치배리어"·마나피 "파도의 베일": 상대 기술로 벤치 포켓몬은 데미지를 받지 않는다
-  if (!tActive && tOwner !== seat && (fieldHasAbility(ctx, tOwner, '벤치배리어') || fieldHasAbility(ctx, tOwner, '파도의 베일'))) {
+  // 쉐이미 "꽃 커튼": 룰을 가진 포켓몬을 뺀 벤치 포켓몬만
+  if (!tActive && tOwner !== seat && (fieldHasAbility(ctx, tOwner, '벤치배리어') || fieldHasAbility(ctx, tOwner, '파도의 베일')
+    || (td.rule === null && fieldHasAbility(ctx, tOwner, 'はなのカーテン')))) {
     note(ctx, `${slotName(ctx, target)}: 벤치 포켓몬은 상대 기술의 데미지를 받지 않음`);
     return 0;
   }
@@ -379,6 +383,8 @@ export function dealAttackDamage(ctx: Ctx, seat: Seat, atk: PokemonSlot, target:
     const tRule = td.rule !== null;
     if (playerHasEffect(s, seat, 'boostExV30') && tRule) dmg += 30;
     if (playerHasEffect(s, seat, 'boostEx40') && tRule) dmg += 40;
+    // 코르니의 진심: 메가진화 ex 의 기술, 상대가 가져간 사이드 1장당 +20
+    if (playerHasEffect(s, seat, 'korrina') && ad.rule === 'mega') dmg += 20 * prizesTaken(s, other(seat));
     const tool = toolName(ctx, atk);
     if (tool === '오기머리띠' && prizesLeft(s, seat) > prizesLeft(s, other(seat))) dmg += 30;
     if (tool === '부스트에너지 미래' && ad.future) dmg += 20;
@@ -420,11 +426,15 @@ export function dealAttackDamage(ctx: Ctx, seat: Seat, atk: PokemonSlot, target:
 }
 
 /** 데미지 카운터 올리기 (데미지가 아님: 약점·저항력·데미지 증감 무시) */
-export function putCounters(ctx: Ctx, target: PokemonSlot, n: number) {
+export function putCounters(ctx: Ctx, target: PokemonSlot, n: number, by?: Seat) {
   if (n <= 0) return;
+  // 배틀 콜로세움: 상대의 기술·특성 효과로 벤치 포켓몬에 데미지 카운터가 올라가지 않는다 (by = 효과를 쓴 플레이어)
+  if (by !== undefined && colosseumBlocks(ctx, target, by)) { note(ctx, `${slotName(ctx, target)}: 배틀 콜로세움 — 벤치에 데미지 카운터가 올라가지 않음`); return; }
   target.damage += n * 10;
   emit(ctx, { type: 'damage', player: ownerOfSlot(ctx.s, target), sid: target.sid, amount: n * 10, counters: true });
 }
+
+export const colosseumBlocks = (ctx: Ctx, target: PokemonSlot, by: Seat) => stadiumName(ctx) === '배틀 콜로세움' && ownerOfSlot(ctx.s, target) !== by && !isActive(ctx.s, target);
 
 export function heal(ctx: Ctx, target: PokemonSlot, amount: number) {
   const h = Math.min(amount, target.damage);

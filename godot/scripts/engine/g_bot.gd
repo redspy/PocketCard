@@ -726,7 +726,11 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 			return attacks0.any(func(m): return GBot.canKo(GBot.estimate(bc, me, opp, act, int(m.input.index)), oppAct))
 		if ab == "검의 포효":
 			return false   # 쓰면 차례가 끝남 → 맨 마지막에 (아래 7번 뒤)
-		var drawy := ["さかてにとる", "リスタート", "ボーナスコイン", "ルナサイクル", "ていさつしれい", "리파인"]
+		if ab == "テレポーター":
+			return false   # 자기를 덱으로 되돌림 (봇은 안 씀)
+		if ab == "にげあしドロー" and is_same(s, act) and me.bench.is_empty():
+			return false   # 필드에 포켓몬이 없어지면 짐
+		var drawy := ["さかてにとる", "リスタート", "ボーナスコイン", "ルナサイクル", "ていさつしれい", "리파인", "にげあしドロー"]
 		if lowDeck and drawy.has(ab if ab != null else ""):
 			return false
 		return true
@@ -789,6 +793,19 @@ static func _aiMove(bc: Dictionary, st: Dictionary, view: Dictionary, rng: Array
 			continue
 		if nm == "모야모" and lowDeck and handN > 2:
 			continue
+		if nm == "코르니의 진심":
+			var akk = _pk(top(bc, act))
+			if not (actBest != null and act != null and missing(bc, act, actBest.cost).size() == 0 and akk != null and akk.get("rule") == "mega"):
+				continue
+		# 민진의 헤아림은 에너지를 모두 패로 되돌리므로 많이 다쳤을 때만
+		if nm == "민진의 헤아림":
+			var hurt := false
+			for x in [me.active] + me.bench:
+				var xk = _pk(top(bc, x)) if x != null else null
+				if xk != null and xk.get("rule") == "mega" and int(x.damage) >= 150:
+					hurt = true
+			if not hurt:
+				continue
 		if nm == "태권왕의 수련" or nm == "카지":
 			var ok := false
 			if actBest != null and act != null and missing(bc, act, actBest.cost).size() == 0:

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-25T06:45:39.388Z",
+  "generated": "2026-12-25T08:09:20.386Z",
   "decks": [
     {
       "guide": {
@@ -6746,7 +6746,925 @@
           "thumb": "res://cards/thumb/SVB_033.webp"
         }
       ]
+    },
+    {
+      "guide": {
+        "summary": "후딘의 핸드파워로 패 장수만큼 데미지 카운터를 올리는 초 타입 덱입니다. 노고고치로 패를 늘리고, 쉐이미·배틀 콜로세움으로 벤치를 지킵니다. 2026-12 라스베이거스 리저널 시니어 부문 우승 덱입니다.",
+        "concept": "윤겔라·후딘으로 패에서 진화하면 사이코드로로 2장·3장을 뽑습니다. 핸드파워는 패 1장마다 데미지 카운터 2개를 상대 배틀 포켓몬에 올리므로 약점·저항력·데미지 감소를 받지 않습니다. 노고고치의 도주 드로로 3장을 더 뽑고 덱으로 돌아가 다시 씁니다.",
+        "keyCards": [
+          {
+            "code": "M1S_038",
+            "role": "메인 어태커",
+            "text": "핸드파워: 내 패 장수 × 2개의 데미지 카운터를 상대 배틀 포켓몬에 올립니다. 패에서 진화하면 사이코드로로 3장 뽑기.",
+            "name": "후딘"
+          },
+          {
+            "code": "M1S_037",
+            "role": "드로우",
+            "text": "사이코드로: 패에서 진화시켰을 때 2장 뽑기.",
+            "name": "윤겔라"
+          },
+          {
+            "code": "SV5K_057",
+            "role": "드로우",
+            "text": "도주 드로: 3장 뽑은 뒤 이 포켓몬과 붙은 카드를 덱으로 되돌립니다. 차례마다 한 번.",
+            "name": "노고고치"
+          },
+          {
+            "code": "SV9_079",
+            "role": "서브 어태커",
+            "text": "역경테일: 상대 필드의 포켓몬 ex 수 × 60. 드릴브레이크 150은 상대 배틀 포켓몬의 효과를 무시.",
+            "name": "노고고치 ex"
+          },
+          {
+            "code": "SV9a_006",
+            "role": "보호",
+            "text": "꽃 커튼: 룰을 가진 포켓몬이 아닌 내 벤치 포켓몬은 상대 기술의 데미지를 받지 않습니다.",
+            "name": "쉐이미"
+          },
+          {
+            "code": "M3_079",
+            "role": "전개",
+            "text": "텔레패스 초 에너지: 패에서 초 포켓몬에게 붙이면 덱의 초 타입 기본 포켓몬 2장까지 벤치로.",
+            "name": "텔레패스 초 에너지"
+          }
+        ],
+        "plan": [
+          {
+            "label": "1턴",
+            "text": "절친 포핀·텔레패스 초 에너지로 캐이시와 노고치를 벤치에 깝니다."
+          },
+          {
+            "label": "2턴",
+            "text": "윤겔라로 진화해 사이코드로로 뽑고, 이상한사탕이나 다음 차례 진화로 후딘을 세웁니다."
+          },
+          {
+            "label": "중반",
+            "text": "노고고치·빛나로 패를 8~10장으로 늘려 핸드파워 160~200으로 공격합니다."
+          },
+          {
+            "label": "후반",
+            "text": "상대 사이드가 3장 이하면 스페셜 레드카드로 상대 패를 3장으로 줄이고, 보스의 지령으로 마무리합니다."
+          }
+        ],
+        "tips": [
+          "핸드파워는 데미지가 아니라 데미지 카운터라서 약점·저항력·데미지 감소를 계산하지 않습니다.",
+          "사이코드로는 패에서 진화시켰을 때만 쓸 수 있습니다 (이상한사탕 포함).",
+          "릴리에의 진주를 단 릴리에의 삐삐 ex가 상대 기술로 기절하면 상대가 가져가는 사이드가 1장 적습니다.",
+          "배틀 콜로세움은 서로의 벤치에 상대 기술·특성으로 데미지 카운터가 올라가지 않게 합니다."
+        ],
+        "strengths": [
+          "약점·저항력에 상관없는 고정 데미지",
+          "드로우 특성이 많아 패가 계속 늘어남",
+          "벤치를 지키는 쉐이미·배틀 콜로세움"
+        ],
+        "weaknesses": [
+          "2진화 라인이 늦으면 초반이 약함",
+          "상대의 패 줄이기(저지맨 등)에 약함",
+          "후딘은 악 약점, HP 140"
+        ],
+        "matchups": []
+      },
+      "id": "alakazam",
+      "name": "후딘",
+      "note": "Regional Las Vegas 2026-12-03 시니어 우승 (Annabelle O.)",
+      "cover": "M1S_038",
+      "total": 60,
+      "counts": {
+        "pokemon": 22,
+        "trainer": 31,
+        "energy": 7
+      },
+      "cards": [
+        {
+          "id": "M1S_036",
+          "code": "M1S_036",
+          "name": "캐이시",
+          "count": 3,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/M1S_036.webp",
+          "thumb": "res://cards/thumb/M1S_036.webp"
+        },
+        {
+          "id": "SV6_047",
+          "code": "SV6_047",
+          "name": "캐이시",
+          "count": 1,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV6_047.webp",
+          "thumb": "res://cards/thumb/SV6_047.webp"
+        },
+        {
+          "id": "M1S_037",
+          "code": "M1S_037",
+          "name": "윤겔라",
+          "count": 4,
+          "kind": "pokemon",
+          "basic": false,
+          "full": "res://cards/full/M1S_037.webp",
+          "thumb": "res://cards/thumb/M1S_037.webp"
+        },
+        {
+          "id": "M1S_038",
+          "code": "M1S_038",
+          "name": "후딘",
+          "count": 3,
+          "kind": "pokemon",
+          "basic": false,
+          "full": "res://cards/full/M1S_038.webp",
+          "thumb": "res://cards/thumb/M1S_038.webp"
+        },
+        {
+          "id": "SV9_078",
+          "code": "SV9_078",
+          "name": "노고치",
+          "count": 3,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV9_078.webp",
+          "thumb": "res://cards/thumb/SV9_078.webp"
+        },
+        {
+          "id": "SV5K_057",
+          "code": "SV5K_057",
+          "name": "노고고치",
+          "count": 2,
+          "kind": "pokemon",
+          "basic": false,
+          "full": "res://cards/full/SV5K_057.webp",
+          "thumb": "res://cards/thumb/SV5K_057.webp"
+        },
+        {
+          "id": "SV9_079",
+          "code": "SV9_079",
+          "name": "노고고치 ex",
+          "count": 1,
+          "kind": "pokemon",
+          "basic": false,
+          "full": "res://cards/full/SV9_079.webp",
+          "thumb": "res://cards/thumb/SV9_079.webp"
+        },
+        {
+          "id": "SV9_033",
+          "code": "SV9_033",
+          "name": "릴리에의 삐삐 ex",
+          "count": 2,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV9_033.webp",
+          "thumb": "res://cards/thumb/SV9_033.webp",
+          "prints": [
+            {
+              "code": "SV9_033",
+              "reg": "I",
+              "special": false,
+              "full": "res://cards/full/SV9_033.webp",
+              "thumb": "res://cards/thumb/SV9_033.webp"
+            },
+            {
+              "code": "MC_765",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/MC_765.webp",
+              "thumb": "res://cards/thumb/MC_765.webp"
+            }
+          ]
+        },
+        {
+          "id": "SV6a_038",
+          "code": "SV6a_038",
+          "name": "기로치 ex",
+          "count": 1,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV6a_038.webp",
+          "thumb": "res://cards/thumb/SV6a_038.webp",
+          "prints": [
+            {
+              "code": "SV6a_038",
+              "reg": "H",
+              "special": false,
+              "full": "res://cards/full/SV6a_038.webp",
+              "thumb": "res://cards/thumb/SV6a_038.webp"
+            },
+            {
+              "code": "M2a_244",
+              "reg": "H",
+              "special": true,
+              "full": "res://cards/full/M2a_244.webp",
+              "thumb": "res://cards/thumb/M2a_244.webp"
+            },
+            {
+              "code": "SV6a_081",
+              "reg": "H",
+              "special": true,
+              "full": "res://cards/full/SV6a_081.webp",
+              "thumb": "res://cards/thumb/SV6a_081.webp"
+            },
+            {
+              "code": "SV6a_089",
+              "reg": "H",
+              "special": true,
+              "full": "res://cards/full/SV6a_089.webp",
+              "thumb": "res://cards/thumb/SV6a_089.webp"
+            }
+          ]
+        },
+        {
+          "id": "SV6a_040",
+          "code": "SV6a_040",
+          "name": "게노세크트",
+          "count": 1,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV6a_040.webp",
+          "thumb": "res://cards/thumb/SV6a_040.webp"
+        },
+        {
+          "id": "SV9a_006",
+          "code": "SV9a_006",
+          "name": "쉐이미",
+          "count": 1,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV9a_006.webp",
+          "thumb": "res://cards/thumb/SV9a_006.webp"
+        },
+        {
+          "id": "SV11W_085",
+          "code": "SV11W_085",
+          "name": "투희",
+          "count": 4,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/SV11W_085.webp",
+          "thumb": "res://cards/thumb/SV11W_085.webp",
+          "prints": [
+            {
+              "code": "SV11W_085",
+              "reg": "I",
+              "special": false,
+              "full": "res://cards/full/SV11W_085.webp",
+              "thumb": "res://cards/thumb/SV11W_085.webp"
+            },
+            {
+              "code": "SV11W_166",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/SV11W_166.webp",
+              "thumb": "res://cards/thumb/SV11W_166.webp"
+            },
+            {
+              "code": "SV11W_173",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/SV11W_173.webp",
+              "thumb": "res://cards/thumb/SV11W_173.webp"
+            }
+          ]
+        },
+        {
+          "id": "M2_115",
+          "code": "M2_115",
+          "name": "빛나",
+          "count": 4,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M2_115.webp",
+          "thumb": "res://cards/thumb/M2_115.webp"
+        },
+        {
+          "id": "MC_709",
+          "code": "MC_709",
+          "name": "보스의 지령",
+          "count": 2,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/MC_709.webp",
+          "thumb": "res://cards/thumb/MC_709.webp",
+          "prints": [
+            {
+              "code": "MC_709",
+              "reg": "I",
+              "special": false,
+              "full": "res://cards/full/MC_709.webp",
+              "thumb": "res://cards/thumb/MC_709.webp"
+            },
+            {
+              "code": "MC_760",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/MC_760.webp",
+              "thumb": "res://cards/thumb/MC_760.webp"
+            },
+            {
+              "code": "SV1a_066",
+              "reg": "G",
+              "special": false,
+              "full": "res://cards/full/SV1a_066.webp",
+              "thumb": "res://cards/thumb/SV1a_066.webp"
+            }
+          ]
+        },
+        {
+          "id": "M1S_083",
+          "code": "M1S_083",
+          "name": "절친 포핀",
+          "count": 4,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M1S_083.webp",
+          "thumb": "res://cards/thumb/M1S_083.webp",
+          "prints": [
+            {
+              "code": "M1S_083",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/M1S_083.webp",
+              "thumb": "res://cards/thumb/M1S_083.webp"
+            },
+            {
+              "code": "M2a_155",
+              "reg": "H",
+              "special": false,
+              "full": "res://cards/full/M2a_155.webp",
+              "thumb": "res://cards/thumb/M2a_155.webp"
+            },
+            {
+              "code": "SV6_133",
+              "reg": "H",
+              "special": true,
+              "full": "res://cards/full/SV6_133.webp",
+              "thumb": "res://cards/thumb/SV6_133.webp"
+            }
+          ]
+        },
+        {
+          "id": "M6a_102",
+          "code": "M6a_102",
+          "name": "포켓패드",
+          "count": 4,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M6a_102.webp",
+          "thumb": "res://cards/thumb/M6a_102.webp"
+        },
+        {
+          "id": "M3_103",
+          "code": "M3_103",
+          "name": "원더패치",
+          "count": 3,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M3_103.webp",
+          "thumb": "res://cards/thumb/M3_103.webp"
+        },
+        {
+          "id": "MC_656",
+          "code": "MC_656",
+          "name": "이상한사탕",
+          "count": 2,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/MC_656.webp",
+          "thumb": "res://cards/thumb/MC_656.webp",
+          "prints": [
+            {
+              "code": "MC_656",
+              "reg": "I",
+              "special": false,
+              "full": "res://cards/full/MC_656.webp",
+              "thumb": "res://cards/thumb/MC_656.webp"
+            },
+            {
+              "code": "M1S_082",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/M1S_082.webp",
+              "thumb": "res://cards/thumb/M1S_082.webp"
+            },
+            {
+              "code": "SV1V_107",
+              "reg": "G",
+              "special": true,
+              "full": "res://cards/full/SV1V_107.webp",
+              "thumb": "res://cards/thumb/SV1V_107.webp"
+            }
+          ]
+        },
+        {
+          "id": "SV9a_056",
+          "code": "SV9a_056",
+          "name": "성스러운분말",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/SV9a_056.webp",
+          "thumb": "res://cards/thumb/SV9a_056.webp"
+        },
+        {
+          "id": "M4_073",
+          "code": "M4_073",
+          "name": "스페셜 레드카드",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M4_073.webp",
+          "thumb": "res://cards/thumb/M4_073.webp"
+        },
+        {
+          "id": "SV9_092",
+          "code": "SV9_092",
+          "name": "릴리에의 진주",
+          "count": 3,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/SV9_092.webp",
+          "thumb": "res://cards/thumb/SV9_092.webp"
+        },
+        {
+          "id": "M2_079",
+          "code": "M2_079",
+          "name": "배틀 콜로세움",
+          "count": 3,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M2_079.webp",
+          "thumb": "res://cards/thumb/M2_079.webp"
+        },
+        {
+          "id": "M3_079",
+          "code": "M3_079",
+          "name": "텔레패스 초 에너지",
+          "count": 4,
+          "kind": "energy",
+          "basic": false,
+          "full": "res://cards/full/M3_079.webp",
+          "thumb": "res://cards/thumb/M3_079.webp"
+        },
+        {
+          "id": "SV2a_210",
+          "code": "SV2a_210",
+          "name": "기본 초 에너지",
+          "count": 2,
+          "kind": "energy",
+          "basic": false,
+          "full": "res://cards/full/SV2a_210.webp",
+          "thumb": "res://cards/thumb/SV2a_210.webp"
+        },
+        {
+          "id": "SV7a_064",
+          "code": "SV7a_064",
+          "name": "리치 에너지",
+          "count": 1,
+          "kind": "energy",
+          "basic": false,
+          "full": "res://cards/full/SV7a_064.webp",
+          "thumb": "res://cards/thumb/SV7a_064.webp"
+        }
+      ]
+    },
+    {
+      "guide": {
+        "summary": "메가루카리오Z ex의 댄싱피스트로 포켓몬 ex에게 240을 주는 강철 덱입니다. 메탕구의 메탈 메이커로 덱의 강철 에너지를 붙입니다. 2026-12 시티리그 교토 우승 덱입니다.",
+        "concept": "메가루카리오Z ex는 배틀 포켓몬일 때 파동 시커로 차례마다 덱에서 서포트를 가져옵니다. 메탕구가 덱 위 4장의 강철 에너지를 붙이고, 지프로 트래쉬의 에너지도 다시 붙입니다. 상대가 사이드를 가져갈수록 코르니의 진심으로 데미지가 커집니다.",
+        "keyCards": [
+          {
+            "code": "M7_057",
+            "role": "메인 어태커",
+            "text": "댄싱피스트 120, 상대 배틀 포켓몬이 포켓몬 ex면 120 추가. 파동 시커: 배틀 포켓몬일 때 덱에서 서포트 1장.",
+            "name": "메가루카리오Z ex"
+          },
+          {
+            "code": "SV5M_047",
+            "role": "에너지 가속",
+            "text": "메탈 메이커: 덱 위 4장 중 기본 강철 에너지를 원하는 만큼 내 포켓몬에게 붙이고 나머지는 덱 아래로.",
+            "name": "메탕구"
+          },
+          {
+            "code": "M4_059",
+            "role": "서브 어태커",
+            "text": "메탈릭해머 150, 강철 에너지 3개를 트래쉬하면 150 추가. 되받아치기는 상대 배틀 포켓몬을 벤치와 교체(상대가 고름).",
+            "name": "메타그로스"
+          },
+          {
+            "code": "M5_063",
+            "role": "서브 어태커",
+            "text": "맥시멈드릴 200, 기술 비용보다 에너지가 2개 많으면 130 추가.",
+            "name": "메가몰드류 ex"
+          },
+          {
+            "code": "SV11B_069",
+            "role": "서치",
+            "text": "메탈 시그널: 덱에서 강철 타입 진화 포켓몬 2장까지 패로.",
+            "name": "게노세크트 ex"
+          },
+          {
+            "code": "M7_077",
+            "role": "마무리",
+            "text": "코르니의 진심: 이 차례 메가진화 ex의 기술이 상대가 가져간 사이드 1장당 +20.",
+            "name": "코르니의 진심"
+          }
+        ],
+        "plan": [
+          {
+            "label": "1턴",
+            "text": "절친 포핀·웅의 스카우트로 리오르·메탕을 깔고, 게노세크트 ex로 진화 포켓몬을 모읍니다."
+          },
+          {
+            "label": "2턴",
+            "text": "메탕구의 메탈 메이커로 에너지를 붙이고 메가루카리오Z ex로 진화해 공격합니다."
+          },
+          {
+            "label": "중반",
+            "text": "파동 시커로 보스의 지령·태권왕의 수련을 매 차례 가져와 상대 ex를 노립니다."
+          },
+          {
+            "label": "후반",
+            "text": "코르니의 진심으로 데미지를 올리고, 많이 다친 메가 ex는 민진의 헤아림으로 회복합니다."
+          }
+        ],
+        "tips": [
+          "메가진화 ex는 기절하면 사이드 3장입니다.",
+          "파동 시커는 배틀 포켓몬일 때만 쓸 수 있습니다.",
+          "민진의 헤아림은 HP를 모두 회복하지만 그 포켓몬의 에너지를 모두 패로 되돌립니다.",
+          "파오젠을 패에서 벤치에 내면 필드의 스타디움을 트래쉬할 수 있습니다."
+        ],
+        "strengths": [
+          "포켓몬 ex에게 큰 데미지",
+          "매 차례 서포트를 찾는 파동 시커",
+          "덱에서 에너지를 붙이는 메탈 메이커"
+        ],
+        "weaknesses": [
+          "불꽃 약점",
+          "메가 ex가 기절하면 사이드 3장",
+          "에너지가 덱에 많이 남아야 메탈 메이커가 잘 됨"
+        ],
+        "matchups": []
+      },
+      "id": "lucario",
+      "name": "메가루카리오Z ex",
+      "note": "시티리그 교토 2026-12-23 우승",
+      "cover": "M7_057",
+      "total": 60,
+      "counts": {
+        "pokemon": 22,
+        "trainer": 23,
+        "energy": 15
+      },
+      "cards": [
+        {
+          "id": "SV5M_046",
+          "code": "SV5M_046",
+          "name": "메탕",
+          "count": 4,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV5M_046.webp",
+          "thumb": "res://cards/thumb/SV5M_046.webp"
+        },
+        {
+          "id": "SV5M_047",
+          "code": "SV5M_047",
+          "name": "메탕구",
+          "count": 4,
+          "kind": "pokemon",
+          "basic": false,
+          "full": "res://cards/full/SV5M_047.webp",
+          "thumb": "res://cards/thumb/SV5M_047.webp"
+        },
+        {
+          "id": "M4_059",
+          "code": "M4_059",
+          "name": "메타그로스",
+          "count": 1,
+          "kind": "pokemon",
+          "basic": false,
+          "full": "res://cards/full/M4_059.webp",
+          "thumb": "res://cards/thumb/M4_059.webp"
+        },
+        {
+          "id": "SVM_064",
+          "code": "SVM_064",
+          "name": "리오르",
+          "count": 3,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SVM_064.webp",
+          "thumb": "res://cards/thumb/SVM_064.webp"
+        },
+        {
+          "id": "M7_057",
+          "code": "M7_057",
+          "name": "메가루카리오Z ex",
+          "count": 3,
+          "kind": "pokemon",
+          "basic": false,
+          "full": "res://cards/full/M7_057.webp",
+          "thumb": "res://cards/thumb/M7_057.webp"
+        },
+        {
+          "id": "SV11B_069",
+          "code": "SV11B_069",
+          "name": "게노세크트 ex",
+          "count": 3,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV11B_069.webp",
+          "thumb": "res://cards/thumb/SV11B_069.webp",
+          "prints": [
+            {
+              "code": "SV11B_069",
+              "reg": "I",
+              "special": false,
+              "full": "res://cards/full/SV11B_069.webp",
+              "thumb": "res://cards/thumb/SV11B_069.webp"
+            },
+            {
+              "code": "SV11B_164",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/SV11B_164.webp",
+              "thumb": "res://cards/thumb/SV11B_164.webp"
+            },
+            {
+              "code": "SV11B_172",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/SV11B_172.webp",
+              "thumb": "res://cards/thumb/SV11B_172.webp"
+            }
+          ]
+        },
+        {
+          "id": "M5_044",
+          "code": "M5_044",
+          "name": "두더류",
+          "count": 2,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/M5_044.webp",
+          "thumb": "res://cards/thumb/M5_044.webp"
+        },
+        {
+          "id": "M5_063",
+          "code": "M5_063",
+          "name": "메가몰드류 ex",
+          "count": 1,
+          "kind": "pokemon",
+          "basic": false,
+          "full": "res://cards/full/M5_063.webp",
+          "thumb": "res://cards/thumb/M5_063.webp"
+        },
+        {
+          "id": "SV8_032",
+          "code": "SV8_032",
+          "name": "파오젠",
+          "count": 1,
+          "kind": "pokemon",
+          "basic": true,
+          "full": "res://cards/full/SV8_032.webp",
+          "thumb": "res://cards/thumb/SV8_032.webp"
+        },
+        {
+          "id": "MC_709",
+          "code": "MC_709",
+          "name": "보스의 지령",
+          "count": 3,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/MC_709.webp",
+          "thumb": "res://cards/thumb/MC_709.webp",
+          "prints": [
+            {
+              "code": "MC_709",
+              "reg": "I",
+              "special": false,
+              "full": "res://cards/full/MC_709.webp",
+              "thumb": "res://cards/thumb/MC_709.webp"
+            },
+            {
+              "code": "MC_760",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/MC_760.webp",
+              "thumb": "res://cards/thumb/MC_760.webp"
+            },
+            {
+              "code": "SV1a_066",
+              "reg": "G",
+              "special": false,
+              "full": "res://cards/full/SV1a_066.webp",
+              "thumb": "res://cards/thumb/SV1a_066.webp"
+            }
+          ]
+        },
+        {
+          "id": "SV9a_063",
+          "code": "SV9a_063",
+          "name": "저지맨",
+          "count": 2,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/SV9a_063.webp",
+          "thumb": "res://cards/thumb/SV9a_063.webp"
+        },
+        {
+          "id": "SV9_096",
+          "code": "SV9_096",
+          "name": "웅의 스카우트",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/SV9_096.webp",
+          "thumb": "res://cards/thumb/SV9_096.webp"
+        },
+        {
+          "id": "SV10_091",
+          "code": "SV10_091",
+          "name": "로켓단의 람다",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/SV10_091.webp",
+          "thumb": "res://cards/thumb/SV10_091.webp"
+        },
+        {
+          "id": "M4_078",
+          "code": "M4_078",
+          "name": "지프",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M4_078.webp",
+          "thumb": "res://cards/thumb/M4_078.webp"
+        },
+        {
+          "id": "M1S_059",
+          "code": "M1S_059",
+          "name": "민진의 헤아림",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M1S_059.webp",
+          "thumb": "res://cards/thumb/M1S_059.webp"
+        },
+        {
+          "id": "M2a_221",
+          "code": "M2a_221",
+          "name": "태권왕의 수련",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M2a_221.webp",
+          "thumb": "res://cards/thumb/M2a_221.webp",
+          "prints": [
+            {
+              "code": "MC_732",
+              "reg": "H",
+              "special": false,
+              "full": "res://cards/full/MC_732.webp",
+              "thumb": "res://cards/thumb/MC_732.webp"
+            },
+            {
+              "code": "M2a_221",
+              "reg": "H",
+              "special": true,
+              "full": "res://cards/full/M2a_221.webp",
+              "thumb": "res://cards/thumb/M2a_221.webp"
+            }
+          ]
+        },
+        {
+          "id": "M1L_061",
+          "code": "M1L_061",
+          "name": "릴리에의 결심",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M1L_061.webp",
+          "thumb": "res://cards/thumb/M1L_061.webp"
+        },
+        {
+          "id": "M7_077",
+          "code": "M7_077",
+          "name": "코르니의 진심",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M7_077.webp",
+          "thumb": "res://cards/thumb/M7_077.webp"
+        },
+        {
+          "id": "M1S_083",
+          "code": "M1S_083",
+          "name": "절친 포핀",
+          "count": 4,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M1S_083.webp",
+          "thumb": "res://cards/thumb/M1S_083.webp",
+          "prints": [
+            {
+              "code": "M1S_083",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/M1S_083.webp",
+              "thumb": "res://cards/thumb/M1S_083.webp"
+            },
+            {
+              "code": "M2a_155",
+              "reg": "H",
+              "special": false,
+              "full": "res://cards/full/M2a_155.webp",
+              "thumb": "res://cards/thumb/M2a_155.webp"
+            },
+            {
+              "code": "SV6_133",
+              "reg": "H",
+              "special": true,
+              "full": "res://cards/full/SV6_133.webp",
+              "thumb": "res://cards/thumb/SV6_133.webp"
+            }
+          ]
+        },
+        {
+          "id": "MC_673",
+          "code": "MC_673",
+          "name": "하이퍼볼",
+          "count": 4,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/MC_673.webp",
+          "thumb": "res://cards/thumb/MC_673.webp",
+          "prints": [
+            {
+              "code": "M6a_103",
+              "reg": "I",
+              "special": false,
+              "full": "res://cards/full/M6a_103.webp",
+              "thumb": "res://cards/thumb/M6a_103.webp"
+            },
+            {
+              "code": "MC_673",
+              "reg": "I",
+              "special": false,
+              "full": "res://cards/full/MC_673.webp",
+              "thumb": "res://cards/thumb/MC_673.webp"
+            },
+            {
+              "code": "M2a_217",
+              "reg": "I",
+              "special": true,
+              "full": "res://cards/full/M2a_217.webp",
+              "thumb": "res://cards/thumb/M2a_217.webp"
+            }
+          ]
+        },
+        {
+          "id": "M6a_102",
+          "code": "M6a_102",
+          "name": "포켓패드",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M6a_102.webp",
+          "thumb": "res://cards/thumb/M6a_102.webp"
+        },
+        {
+          "id": "M4_107",
+          "code": "M4_107",
+          "name": "툴스크래퍼",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/M4_107.webp",
+          "thumb": "res://cards/thumb/M4_107.webp"
+        },
+        {
+          "id": "SV5M_066",
+          "code": "SV5M_066",
+          "name": "히어로 망토",
+          "count": 1,
+          "kind": "trainer",
+          "basic": false,
+          "full": "res://cards/full/SV5M_066.webp",
+          "thumb": "res://cards/thumb/SV5M_066.webp"
+        },
+        {
+          "id": "SV4M_095",
+          "code": "SV4M_095",
+          "name": "기본 강철 에너지",
+          "count": 15,
+          "kind": "energy",
+          "basic": false,
+          "full": "res://cards/full/SV4M_095.webp",
+          "thumb": "res://cards/thumb/SV4M_095.webp"
+        }
+      ]
     }
   ],
-  "dataVersion": "28d36273658775fc"
+  "dataVersion": "8d6a97960a3d4bef"
 }

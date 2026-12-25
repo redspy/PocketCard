@@ -180,6 +180,8 @@ static func hp_drop_reason(old: Dictionary, new: Dictionary, stadium: String) ->
 	var why := "최대 HP"
 	if tool_of.call(old) == "용기의부적" and tool_of.call(new) != "용기의부적":
 		why = "용기의부적이 떨어짐"
+	elif tool_of.call(old) == "히어로 망토" and tool_of.call(new) != "히어로 망토":
+		why = "히어로 망토가 떨어짐"
 	elif tool_of.call(old) == "용기의부적" and top.call(old) != top.call(new):
 		why = "진화: 용기의부적은 기본 포켓몬만"
 	elif stadium == "재밍타워":

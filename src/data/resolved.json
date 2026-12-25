@@ -1631,6 +1631,265 @@
           "ref": "MEE-9"
         }
       ]
+    },
+    {
+      "id": "alakazam",
+      "name": "후딘",
+      "note": "Regional Las Vegas 2026-12-03 시니어 우승 (Annabelle O.)",
+      "cards": [
+        {
+          "count": 3,
+          "nameEn": "Abra",
+          "ref": "MEG-54"
+        },
+        {
+          "count": 1,
+          "nameEn": "Abra",
+          "ref": "TWM-80"
+        },
+        {
+          "count": 4,
+          "nameEn": "Kadabra",
+          "ref": "MEG-55"
+        },
+        {
+          "count": 3,
+          "nameEn": "Alakazam",
+          "ref": "MEG-56"
+        },
+        {
+          "count": 3,
+          "nameEn": "Dunsparce",
+          "ref": "JTG-120"
+        },
+        {
+          "count": 2,
+          "nameEn": "Dudunsparce",
+          "ref": "TEF-129"
+        },
+        {
+          "count": 1,
+          "nameEn": "Dudunsparce ex",
+          "ref": "JTG-121"
+        },
+        {
+          "count": 2,
+          "nameEn": "Lillie's Clefairy ex",
+          "ref": "JTG-56"
+        },
+        {
+          "count": 1,
+          "nameEn": "Fezandipiti ex",
+          "ref": "ASC-142"
+        },
+        {
+          "count": 1,
+          "nameEn": "Genesect",
+          "ref": "SFA-40"
+        },
+        {
+          "count": 1,
+          "nameEn": "Shaymin",
+          "ref": "DRI-10"
+        },
+        {
+          "count": 4,
+          "nameEn": "Hilda",
+          "ref": "WHT-84"
+        },
+        {
+          "count": 4,
+          "nameEn": "Dawn",
+          "ref": "PFL-87"
+        },
+        {
+          "count": 2,
+          "nameEn": "Boss's Orders",
+          "ref": "MEG-114"
+        },
+        {
+          "count": 4,
+          "nameEn": "Buddy-Buddy Poffin",
+          "ref": "TEF-144"
+        },
+        {
+          "count": 4,
+          "nameEn": "Poké Pad",
+          "ref": "POR-81"
+        },
+        {
+          "count": 3,
+          "nameEn": "Wondrous Patch",
+          "ref": "PFL-94"
+        },
+        {
+          "count": 2,
+          "nameEn": "Rare Candy",
+          "ref": "MEG-125"
+        },
+        {
+          "count": 1,
+          "nameEn": "Sacred Ash",
+          "ref": "DRI-168"
+        },
+        {
+          "count": 1,
+          "nameEn": "Special Red Card",
+          "ref": "CRI-82"
+        },
+        {
+          "count": 3,
+          "nameEn": "Lillie's Pearl",
+          "ref": "JTG-151"
+        },
+        {
+          "count": 3,
+          "nameEn": "Battle Cage",
+          "ref": "PFL-85"
+        },
+        {
+          "count": 4,
+          "nameEn": "Telepathic Psychic Energy",
+          "ref": "POR-88"
+        },
+        {
+          "count": 2,
+          "nameEn": "Psychic Energy",
+          "ref": "MEE-13"
+        },
+        {
+          "count": 1,
+          "nameEn": "Enriching Energy",
+          "ref": "SSP-191"
+        }
+      ]
+    },
+    {
+      "id": "lucario",
+      "name": "메가루카리오Z ex",
+      "note": "시티리그 교토 2026-12-23 우승",
+      "cards": [
+        {
+          "count": 4,
+          "nameEn": "Beldum",
+          "ref": "TEF-113"
+        },
+        {
+          "count": 4,
+          "nameEn": "Metang",
+          "ref": "TEF-114"
+        },
+        {
+          "count": 1,
+          "nameEn": "Metagross",
+          "ref": "CRI-61"
+        },
+        {
+          "count": 3,
+          "nameEn": "Riolu",
+          "ref": "PRE-50"
+        },
+        {
+          "count": 3,
+          "nameEn": "Mega Lucario Z ex",
+          "ref": "ko:M7_057"
+        },
+        {
+          "count": 3,
+          "nameEn": "Genesect ex",
+          "ref": "BLK-67"
+        },
+        {
+          "count": 2,
+          "nameEn": "Drilbur",
+          "ref": "PBL-46"
+        },
+        {
+          "count": 1,
+          "nameEn": "Mega Excadrill ex",
+          "ref": "PBL-65"
+        },
+        {
+          "count": 1,
+          "nameEn": "Chien-Pao",
+          "ref": "SSP-56"
+        },
+        {
+          "count": 3,
+          "nameEn": "Boss's Orders",
+          "ref": "MEG-114"
+        },
+        {
+          "count": 2,
+          "nameEn": "Judge",
+          "ref": "POR-76"
+        },
+        {
+          "count": 1,
+          "nameEn": "Brock's Scouting",
+          "ref": "JTG-146"
+        },
+        {
+          "count": 1,
+          "nameEn": "Team Rocket's Petrel",
+          "ref": "DRI-176"
+        },
+        {
+          "count": 1,
+          "nameEn": "Philippe",
+          "ref": "CRI-79"
+        },
+        {
+          "count": 1,
+          "nameEn": "Wally's Compassion",
+          "ref": "MEG-132"
+        },
+        {
+          "count": 1,
+          "nameEn": "Black Belt's Training",
+          "ref": "JTG-143"
+        },
+        {
+          "count": 1,
+          "nameEn": "Lillie's Determination",
+          "ref": "MEG-119"
+        },
+        {
+          "count": 1,
+          "nameEn": "Korrina's Determination",
+          "ref": "ko:M7_077"
+        },
+        {
+          "count": 4,
+          "nameEn": "Buddy-Buddy Poffin",
+          "ref": "TEF-144"
+        },
+        {
+          "count": 4,
+          "nameEn": "Ultra Ball",
+          "ref": "MEG-131"
+        },
+        {
+          "count": 1,
+          "nameEn": "Poké Pad",
+          "ref": "POR-81"
+        },
+        {
+          "count": 1,
+          "nameEn": "Tool Scrapper",
+          "ref": "ASC-212"
+        },
+        {
+          "count": 1,
+          "nameEn": "Hero's Cape",
+          "ref": "TEF-152"
+        },
+        {
+          "count": 15,
+          "nameEn": "Metal Energy",
+          "ref": "MEE-16"
+        }
+      ]
     }
   ],
   "cards": {
@@ -3220,19 +3479,10 @@
     },
     "MEG-114": {
       "nameEn": "Boss's Orders",
-      "ko": "SJ_026",
-      "score": 23,
+      "ko": "MC_709",
+      "score": null,
       "tried": [
-        "S2_092:132",
-        "S2_106:95",
-        "S4a_176:49",
-        "SEF_018:없음",
-        "SEK_017:없음",
-        "SF_020:없음",
-        "SGG_016:없음",
-        "SGI_019:없음",
-        "SH_051:없음",
-        "SJ_026:23"
+        "manual"
       ]
     },
     "SCR-133": {
@@ -3263,11 +3513,10 @@
     },
     "TEF-144": {
       "nameEn": "Buddy-Buddy Poffin",
-      "ko": "SV6_133",
-      "score": 17,
+      "ko": "M1S_083",
+      "score": null,
       "tried": [
-        "SV5K_063:130",
-        "SV6_133:17"
+        "manual"
       ]
     },
     "POR-81": {
@@ -3313,37 +3562,10 @@
     },
     "MEG-131": {
       "nameEn": "Ultra Ball",
-      "ko": "S9_089",
-      "score": 16,
+      "ko": "MC_673",
+      "score": null,
       "tried": [
-        "SZD_010:없음",
-        "MDB_030:없음",
-        "MMBp_028:없음",
-        "MMBs_030:없음",
-        "SMA_044:없음",
-        "SMB_002:없음",
-        "SM1p_045:없음",
-        "SMC_013:없음",
-        "SM3p_064:없음",
-        "SME_012:없음",
-        "SM5M_056:없음",
-        "SMF_003:없음",
-        "SMG_003:없음",
-        "SM6_079:없음",
-        "SM7_081:없음",
-        "SM7a_049:없음",
-        "SMH_111:없음",
-        "SM8_078:없음",
-        "SMI_025:없음",
-        "SM9_080:없음",
-        "SMJ_018:없음",
-        "SMK_018:없음",
-        "SM9b_051:없음",
-        "SM10_081:없음",
-        "SMN_008:없음",
-        "SMM_017:없음",
-        "SI_375:112",
-        "S9_089:16"
+        "manual"
       ]
     },
     "ASC-196": {
@@ -3662,6 +3884,292 @@
         "SVP_175:없음",
         "SVP_202:없음",
         "SVP_280:없음"
+      ]
+    },
+    "MEG-54": {
+      "nameEn": "Abra",
+      "ko": "M1S_036",
+      "score": 20,
+      "tried": [
+        "M1S_036:20"
+      ]
+    },
+    "TWM-80": {
+      "nameEn": "Abra",
+      "ko": "SV6_047",
+      "score": 21,
+      "tried": [
+        "SV6_047:21"
+      ]
+    },
+    "MEG-55": {
+      "nameEn": "Kadabra",
+      "ko": "M1S_037",
+      "score": 32,
+      "tried": [
+        "M1S_037:32"
+      ]
+    },
+    "MEG-56": {
+      "nameEn": "Alakazam",
+      "ko": "M1S_038",
+      "score": 20,
+      "tried": [
+        "M1S_038:20"
+      ]
+    },
+    "JTG-120": {
+      "nameEn": "Dunsparce",
+      "ko": "SV9_078",
+      "score": 18,
+      "tried": [
+        "SV9_078:18"
+      ]
+    },
+    "JTG-121": {
+      "nameEn": "Dudunsparce ex",
+      "ko": "SV9_079",
+      "score": 19,
+      "tried": [
+        "SV9_079:19"
+      ]
+    },
+    "JTG-56": {
+      "nameEn": "Lillie's Clefairy ex",
+      "ko": "SV9_033",
+      "score": 20,
+      "tried": [
+        "SV9_033:20"
+      ]
+    },
+    "SFA-40": {
+      "nameEn": "Genesect",
+      "ko": "SV6a_040",
+      "score": 20,
+      "tried": [
+        "SV6a_040:20"
+      ]
+    },
+    "DRI-10": {
+      "nameEn": "Shaymin",
+      "ko": "SV9a_006",
+      "score": 22,
+      "tried": [
+        "SV9a_006:22"
+      ]
+    },
+    "PFL-87": {
+      "nameEn": "Dawn",
+      "ko": "M2_115",
+      "score": 25,
+      "tried": [
+        "M2_077:118",
+        "M2_106:116",
+        "M2_115:25",
+        "MEE_017:122",
+        "MEM_015:117",
+        "MG_035:123",
+        "MP_100:없음"
+      ]
+    },
+    "PFL-94": {
+      "nameEn": "Wondrous Patch",
+      "ko": "M3_103",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "MEG-125": {
+      "nameEn": "Rare Candy",
+      "ko": "MC_656",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "DRI-168": {
+      "nameEn": "Sacred Ash",
+      "ko": "SV9a_056",
+      "score": 18,
+      "tried": [
+        "SV9a_056:18"
+      ]
+    },
+    "CRI-82": {
+      "nameEn": "Special Red Card",
+      "ko": "M4_073",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "JTG-151": {
+      "nameEn": "Lillie's Pearl",
+      "ko": "SV9_092",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "PFL-85": {
+      "nameEn": "Battle Cage",
+      "ko": "M2_079",
+      "score": 21,
+      "tried": [
+        "M2_079:21"
+      ]
+    },
+    "POR-88": {
+      "nameEn": "Telepathic Psychic Energy",
+      "ko": "M3_079",
+      "score": 20,
+      "tried": [
+        "M3_079:20"
+      ]
+    },
+    "SSP-191": {
+      "nameEn": "Enriching Energy",
+      "ko": "SV7a_064",
+      "score": 22,
+      "tried": [
+        "SV7a_064:22"
+      ]
+    },
+    "TEF-113": {
+      "nameEn": "Beldum",
+      "ko": "SV5M_046",
+      "score": 16,
+      "tried": [
+        "SV5M_046:16"
+      ]
+    },
+    "TEF-114": {
+      "nameEn": "Metang",
+      "ko": "SV5M_047",
+      "score": 16,
+      "tried": [
+        "SV5M_047:16"
+      ]
+    },
+    "CRI-61": {
+      "nameEn": "Metagross",
+      "ko": "M4_059",
+      "score": 20,
+      "tried": [
+        "M4_059:20"
+      ]
+    },
+    "PRE-50": {
+      "nameEn": "Riolu",
+      "ko": "SVM_064",
+      "score": 20,
+      "tried": [
+        "SVM_064:20"
+      ]
+    },
+    "ko:M7_057": {
+      "nameEn": "Mega Lucario Z ex",
+      "ko": "M7_057",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "BLK-67": {
+      "nameEn": "Genesect ex",
+      "ko": "SV11B_069",
+      "score": 23,
+      "tried": [
+        "SV11B_069:23"
+      ]
+    },
+    "PBL-46": {
+      "nameEn": "Drilbur",
+      "ko": "M5_044",
+      "score": 18,
+      "tried": [
+        "M5_044:18"
+      ]
+    },
+    "PBL-65": {
+      "nameEn": "Mega Excadrill ex",
+      "ko": "M5_063",
+      "score": 20,
+      "tried": [
+        "M5_063:20"
+      ]
+    },
+    "SSP-56": {
+      "nameEn": "Chien-Pao",
+      "ko": "SV8_032",
+      "score": 13,
+      "tried": [
+        "SV8_032:13"
+      ]
+    },
+    "JTG-146": {
+      "nameEn": "Brock's Scouting",
+      "ko": "SV9_096",
+      "score": 16,
+      "tried": [
+        "SV9_096:16"
+      ]
+    },
+    "CRI-79": {
+      "nameEn": "Philippe",
+      "ko": "M4_078",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "MEG-132": {
+      "nameEn": "Wally's Compassion",
+      "ko": "M1S_059",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "JTG-143": {
+      "nameEn": "Black Belt's Training",
+      "ko": "M2a_221",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "ko:M7_077": {
+      "nameEn": "Korrina's Determination",
+      "ko": "M7_077",
+      "score": null,
+      "tried": [
+        "manual"
+      ]
+    },
+    "ASC-212": {
+      "nameEn": "Tool Scrapper",
+      "ko": "M4_107",
+      "score": 23,
+      "tried": [
+        "S2_088:108",
+        "SD_093:없음",
+        "S4a_163:125",
+        "SF_011:없음",
+        "S8b_138:104",
+        "SK_014:없음",
+        "SV11W_080:118",
+        "M2a_151:131",
+        "M4_107:23"
+      ]
+    },
+    "MEE-16": {
+      "nameEn": "Metal Energy",
+      "ko": "SV4M_095",
+      "score": null,
+      "tried": [
+        "manual"
       ]
     }
   }

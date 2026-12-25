@@ -32,7 +32,7 @@ export type Conditions = { poison: number; burn: boolean; rot: Rot; paraUntil: n
 /** 포켓몬에 걸린 효과 (벤치로 가거나 진화하면 사라짐) — until: 이 턴 번호가 끝날 때 만료 */
 export type SlotEffect = { kind: 'noAttack' | 'noRetreat' | 'reduce30' | 'immuneBasicNonC' | 'lockAttack'; until: number; name?: string };
 /** 플레이어에 걸린 효과 */
-export type PlayerEffect = { kind: 'itemLock' | 'boostExV30' | 'boostEx40' | 'brier' | 'starOrder'; until: number };
+export type PlayerEffect = { kind: 'itemLock' | 'boostExV30' | 'boostEx40' | 'brier' | 'starOrder' | 'korrina'; until: number };
 
 /** 필드의 포켓몬 한 마리 */
 export type PokemonSlot = {

@@ -137,7 +137,7 @@ static func frameSource(ctx: Dictionary, fr: Dictionary):
 	if fr.kind == "trigger":
 		# 조건이 되면 발동하는 특성 (진화했을 때 등)
 		var found = GCore.findSlot(ctx.s, _nz(data.get("sid")))
-		var names := { "infernalReign": "연옥 지배", "jewelSeeker": "보석 찾기", "flyingEntry": "플라잉엔트리", "rapidVernier": "래피드 버니어", "darkSignal": "다크시그널", "luminousSign": "루미너스사인" }
+		var names := { "infernalReign": "연옥 지배", "jewelSeeker": "보석 찾기", "flyingEntry": "플라잉엔트리", "rapidVernier": "래피드 버니어", "darkSignal": "다크시그널", "luminousSign": "루미너스사인", "psychicDraw": "사이코드로", "snowSink": "스노 싱크" }
 		var name: String = names.get(str(data.get("effect")), "")
 		var who: String = GCore.slotName(ctx, found.slot) if found != null else "포켓몬"
 		return who + "의 특성" + ((" [" + name + "]") if name != "" else "") + " (조건이 되어 발동)"
@@ -599,6 +599,18 @@ static func _initFrames() -> void:
 			"darkSignal":
 				GEffects.then(ctx, f, [["gust", {}]])
 				return
+			"psychicDraw":
+				var sl = GCore.findSlot(ctx.s, str(f.data.get("sid")))
+				if sl != null:
+					GCore.drawN(ctx, f.player, GEffects.psychicDrawN(ctx, sl.slot))
+				GEffects.done(ctx, f)
+				return
+			"snowSink":
+				if GCore.truthy(ctx.s.stadium):
+					GCore.moveCard(ctx, ctx.s.stadium, { "zone": "discard", "player": ctx.s.cards[ctx.s.stadium].owner })
+					GEffects.updateBench(ctx)
+				GEffects.done(ctx, f)
+				return
 			"luminousSign":
 				GEffects.then(ctx, f, [GEffects.search("deck", GEffects.SUPPORTER, 1, "hand", { "reveal": true, "prompt": "패로 가져올 서포트를 고르세요." })])
 				return
@@ -612,7 +624,7 @@ static func _initFrames() -> void:
 		for sid in GEffects._picks(f):
 			var t = GCore.findSlot(ctx.s, sid)
 			if t != null:
-				GCore.putCounters(ctx, t.slot, 1)
+				GCore.putCounters(ctx, t.slot, 1, f.player)
 		GEffects.done(ctx, f)
 
 	FRAMES["rapidVernier"] = func(ctx: Dictionary, f: Dictionary) -> void:
@@ -646,7 +658,7 @@ static func _initFrames() -> void:
 			return
 		var t = GCore.findSlot(ctx.s, f.picks[0])
 		if t != null:
-			GCore.putCounters(ctx, t.slot, n)
+			GCore.putCounters(ctx, t.slot, n, f.player)
 		# 이 포켓몬은 기절 (기절 처리는 뒤의 기절 확인에서)
 		me.damage = maxi(me.damage, GCore.maxHp(ctx, me))
 		GCore.note(ctx, GCore.slotName(ctx, me) + ": 커스드밤으로 기절")
@@ -680,7 +692,7 @@ static func _initFrames() -> void:
 			return
 		if f.step == 2:
 			f.data["n"] = int(f.picks[0])
-			GCore.ask(ctx, f, 3, f.player, "pickSlot", GCore.slotsOf(ctx.s, GCore.other(f.player)).map(func(sl): return sl.sid), 1, 1, "데미지 카운터를 올릴 상대 포켓몬")
+			GCore.ask(ctx, f, 3, f.player, "pickSlot", GEffects.counterTargets(ctx, f.player), 1, 1, "데미지 카운터를 올릴 상대 포켓몬")
 			return
 		var fs = GCore.findSlot(ctx.s, str(f.data.get("from")))
 		var src = fs.slot if fs != null else null
@@ -1172,6 +1184,179 @@ static func _initTrainers() -> void:
 		GEffects.then(c, f, [["peony", {}]])
 	TRAINERS["모란"] = t
 
+	# ── 후딘 · 메가루카리오Z ex (2026-12) ──
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _me): return GEffects.needDeck(c, s)
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [GEffects.search("deck", { "kind": "pokemon", "noRule": true }, 1, "hand", { "reveal": true, "prompt": "룰을 가진 포켓몬이 아닌 포켓몬을 고르세요." })])
+	TRAINERS["포켓패드"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _me):
+		if not GEffects.discardHas(c, s, { "kind": "energy", "basicEnergy": true, "etype": "P" }):
+			return "트래쉬에 기본 초 에너지가 없습니다."
+		return null if c.s.players[s].bench.any(func(b): return GCore.slotData(c, b).pokemon.type == "P") else "벤치에 초 타입 포켓몬이 없습니다."
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [["wondrousPatch", {}]])
+	TRAINERS["원더패치"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _me): return null if GEffects.discardHas(c, s, GEffects.POKEMON) else "트래쉬에 포켓몬이 없습니다."
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [GEffects.search("discard", GEffects.POKEMON, 5, "deck", { "min": 1, "reveal": true, "shuffleIfAny": true, "prompt": "덱으로 되돌릴 포켓몬을 5장까지 고르세요." })])
+	TRAINERS["성스러운분말"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _me): return null if GCore.prizesLeft(c.s, GCore.other(s)) <= 3 else "상대의 남은 사이드가 3장 이하일 때만 쓸 수 있습니다."
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		var o := GCore.other(f.player)
+		var hand: Array = c.s.players[o].hand.duplicate()
+		GRng.shuffleInPlace(c.s.rng, hand)
+		for iid in hand:
+			GCore.moveCard(c, iid, { "zone": "deck", "player": o, "position": "bottom" })
+		GCore.drawN(c, o, 3)
+		GEffects.done(c, f)
+	TRAINERS["스페셜 레드카드"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _me): return GEffects.needDeck(c, s)
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [["hopScout", {}]])
+	TRAINERS["웅의 스카우트"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _me): return GEffects.needDeck(c, s)
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [GEffects.search("deck", { "kind": "trainer" }, 1, "hand", { "reveal": true, "prompt": "트레이너스를 1장 고르세요." })])
+	TRAINERS["로켓단의 람다"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _me):
+		if not GEffects.discardHas(c, s, { "kind": "energy", "basicEnergy": true, "etype": "M" }):
+			return "트래쉬에 기본 강철 에너지가 없습니다."
+		return null if GCore.slotsOf(c.s, s).any(func(sl): return GCore.slotData(c, sl).pokemon.type == "M") else "강철 타입 포켓몬이 없습니다."
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [["philippe", {}]])
+	TRAINERS["지프"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _me):
+		return null if GCore.slotsOf(c.s, s).any(func(sl): return GCore.slotData(c, sl).pokemon.get("rule") == "mega" and sl.damage > 0) else "데미지를 받은 메가진화 ex 가 없습니다."
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [["wallyCompassion", {}]])
+	TRAINERS["민진의 헤아림"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, _s: int, _me): return null if GEffects.fieldTools(c).size() > 0 else "필드에 포켓몬의 도구가 없습니다."
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [["toolScrapper", {}]])
+	TRAINERS["툴스크래퍼"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		c.s.players[f.player].effects.append({ "kind": "korrina", "until": c.s.turnNumber })
+		GEffects.done(c, f)
+	TRAINERS["코르니의 진심"] = t
+
+	## 원더패치: 트래쉬의 기본 초 에너지 1장 → 벤치의 초 타입 포켓몬
+	FRAMES["wondrousPatch"] = func(ctx: Dictionary, f: Dictionary) -> void:
+		var p: Dictionary = ctx.s.players[f.player]
+		if f.step == 0:
+			var ens: Array = GEffects.cardsMatching(ctx, p.discard, { "kind": "energy", "basicEnergy": true, "etype": "P" }).slice(0, 1)
+			GCore.ask(ctx, f, 1, f.player, "pickCards", ens, 1, 1, "붙일 기본 초 에너지", { "cards": GEffects.cardsOf(ctx, ens) })
+			return
+		if f.step == 1:
+			f.data["energy"] = f.picks[0]
+			GCore.ask(ctx, f, 2, f.player, "pickSlot", p.bench.filter(func(b): return GCore.slotData(ctx, b).pokemon.type == "P").map(func(b): return b.sid), 1, 1, "기본 초 에너지를 붙일 벤치의 초 타입 포켓몬")
+			return
+		GCore.moveCard(ctx, str(f.data.energy), { "zone": "attach", "sid": f.picks[0] })
+		GEffects.done(ctx, f)
+
+	## 웅의 스카우트: 기본 포켓몬 2장까지 또는 진화 포켓몬 1장
+	FRAMES["hopScout"] = func(ctx: Dictionary, f: Dictionary) -> void:
+		if f.step == 0:
+			GCore.ask(ctx, f, 1, f.player, "pickOption", ["basic", "evo"], 1, 1, "웅의 스카우트: 무엇을 가져올까요?", { "labels": { "basic": "기본 포켓몬 2장까지", "evo": "진화 포켓몬 1장" } })
+			return
+		if GEffects._picks(f).size() > 0 and f.picks[0] == "evo":
+			GEffects.then(ctx, f, [GEffects.search("deck", { "kind": "pokemon", "evolution": true }, 1, "hand", { "reveal": true, "prompt": "진화 포켓몬을 1장 고르세요." })])
+			return
+		GEffects.then(ctx, f, [GEffects.search("deck", GEffects.BASIC, 2, "hand", { "reveal": true, "prompt": "기본 포켓몬을 2장까지 고르세요." })])
+
+	## 지프: 강철 포켓몬 1마리에 트래쉬의 기본 강철 에너지 2장까지
+	FRAMES["philippe"] = func(ctx: Dictionary, f: Dictionary) -> void:
+		if f.step == 0:
+			GCore.ask(ctx, f, 1, f.player, "pickSlot", GCore.slotsOf(ctx.s, f.player).filter(func(sl): return GCore.slotData(ctx, sl).pokemon.type == "M").map(func(sl): return sl.sid), 1, 1, "기본 강철 에너지를 붙일 강철 타입 포켓몬")
+			return
+		GEffects.then(ctx, f, [GEffects.search("discard", { "kind": "energy", "basicEnergy": true, "etype": "M" }, 2, "attachTo", { "attachTo": f.picks[0], "prompt": "붙일 기본 강철 에너지를 2장까지 고르세요." })])
+
+	## 민진의 헤아림: 메가진화 ex 1마리 HP 모두 회복, 그 포켓몬의 에너지를 모두 패로
+	FRAMES["wallyCompassion"] = func(ctx: Dictionary, f: Dictionary) -> void:
+		if f.step == 0:
+			GCore.ask(ctx, f, 1, f.player, "pickSlot", GCore.slotsOf(ctx.s, f.player).filter(func(sl): return GCore.slotData(ctx, sl).pokemon.get("rule") == "mega" and sl.damage > 0).map(func(sl): return sl.sid), 1, 1, "HP 를 모두 회복할 메가진화 ex")
+			return
+		var fs = GCore.findSlot(ctx.s, f.picks[0])
+		if fs != null:
+			GCore.heal(ctx, fs.slot, fs.slot.damage)
+			for e in GCore.energiesOf(ctx, fs.slot):
+				GCore.moveCard(ctx, e, { "zone": "hand", "player": f.player })
+		GEffects.done(ctx, f)
+
+	## 툴스크래퍼: 필드의 포켓몬의 도구를 2장까지 트래쉬
+	FRAMES["toolScrapper"] = func(ctx: Dictionary, f: Dictionary) -> void:
+		var tools: Array = GEffects.fieldTools(ctx)
+		if f.step == 0:
+			GCore.ask(ctx, f, 1, f.player, "pickCards", tools, 1, mini(2, tools.size()), "트래쉬할 포켓몬의 도구를 2장까지 고르세요.", { "cards": GEffects.cardsOf(ctx, tools) })
+			return
+		for tl in GEffects._picks(f):
+			GCore.moveCard(ctx, tl, { "zone": "discard", "player": ctx.s.cards[tl].owner })
+		GEffects.done(ctx, f)
+
+	## 메탕구 메탈 메이커: 덱 위 4장 중 기본 강철 에너지를 원하는 만큼 붙이고, 나머지는 덱 아래로
+	FRAMES["metalMaker"] = func(ctx: Dictionary, f: Dictionary) -> void:
+		var p: Dictionary = ctx.s.players[f.player]
+		if f.step == 0:
+			f.data["top"] = p.deck.slice(0, 4)
+			GEffects.seq(ctx, f, 1, [GEffects.search("deck", { "kind": "energy", "basicEnergy": true, "etype": "M" }, 4, "attach", { "look": 4, "shuffle": false, "prompt": "덱 위 4장 중 붙일 기본 강철 에너지를 고르세요." })])
+			return
+		for iid in f.data.top:
+			if p.deck.has(iid):
+				GCore.moveCard(ctx, iid, { "zone": "deck", "player": f.player, "position": "bottom" })
+		GEffects.done(ctx, f)
+
+	## 상대 배틀 포켓몬을 벤치와 교체 (상대가 고름)
+	FRAMES["oppSwitch"] = func(ctx: Dictionary, f: Dictionary) -> void:
+		var o := GCore.other(f.player)
+		var p: Dictionary = ctx.s.players[o]
+		if f.step == 0:
+			if p.bench.is_empty() or p.active == null:
+				GEffects.done(ctx, f)
+				return
+			GCore.ask(ctx, f, 1, o, "pickSlot", p.bench.map(func(b): return b.sid), 1, 1, "배틀 포켓몬과 바꿀 벤치 포켓몬을 고르세요.")
+			return
+		if GEffects._picks(f).size() > 0:
+			GCore.switchActive(ctx, o, f.picks[0])
+		GEffects.done(ctx, f)
+
+static func fieldTools(ctx: Dictionary) -> Array:
+	var out: Array = []
+	for seat in [0, 1]:
+		for sl in GCore.slotsOf(ctx.s, seat):
+			var tl = GCore.toolOf(ctx, sl)
+			if tl != null:
+				out.append(tl)
+	return out
+
+## 이 포켓몬과 붙어 있는 모든 카드를 덱으로 되돌리고 섞는다 (배틀 포켓몬이었으면 새 배틀 포켓몬)
+static func shuffleSelfIn(ctx: Dictionary, f: Dictionary) -> void:
+	var sl = slotOfFrame(ctx, f)
+	if sl != null:
+		for x in sl.attached.duplicate() + sl.stack.duplicate():
+			GCore.moveCard(ctx, x, { "zone": "deck", "player": f.player, "position": "top" })
+		GCore.shuffleDeck(ctx, f.player)
+	done(ctx, f)
+	if ctx.s.players[f.player].active == null:
+		GCore.pushFrame(ctx, "promote", f.player, {})
+
 ## 상대 벤치의 '포켓몬 V' (V·VMAX·VSTAR)
 static func vBenchOf(ctx: Dictionary, seat: int) -> Array:
 	return ctx.s.players[seat].bench.filter(func(b):
@@ -1229,8 +1414,14 @@ static func evolveFrom(ctx: Dictionary, seat: int, cardIid: String, sid: String,
 		pushTrigger(ctx, seat, "infernalReign", sid, "리자몽 ex 특성: 덱에서 기본 에너지를 3장까지 붙일까요?")
 	if ab == "ほうせきさがし" and GCore.hasTera(ctx, seat) and ctx.s.players[seat].deck.size() > 0:
 		pushTrigger(ctx, seat, "jewelSeeker", sid, "야부엉 특성: 덱에서 트레이너스를 2장까지 가져올까요?")
+	if ab == "サイコドロー" and fromHand and ctx.s.players[seat].deck.size() > 0:
+		pushTrigger(ctx, seat, "psychicDraw", sid, "%s 특성: 덱을 %d장 뽑을까요?" % [GCore.slotName(ctx, slot), psychicDrawN(ctx, slot)])
 	if ab == "다크시그널" and fromHand and ctx.s.players[GCore.other(seat)].bench.size() > 0:
 		pushTrigger(ctx, seat, "darkSignal", sid, "블래키 VMAX 특성: 상대 벤치 포켓몬을 배틀 포켓몬과 교체할까요?")
+
+## 사이코드로: 윤겔라 2장, 후딘 3장
+static func psychicDrawN(ctx: Dictionary, slot: Dictionary) -> int:
+	return 3 if GCore.slotData(ctx, slot).pokemon.stage == 2 else 2
 
 static func pushTrigger(ctx: Dictionary, seat: int, kind: String, sid: String, prompt: String) -> void:
 	GCore.pushFrame(ctx, "trigger", seat, { "effect": kind, "sid": sid, "prompt": prompt })
@@ -1249,6 +1440,8 @@ static func onBenched(ctx: Dictionary, seat: int, sid: String) -> void:
 			GCore.note(ctx, "루차불 특성 [플라잉엔트리]: 상대 벤치에 포켓몬이 없어 쓸 수 없습니다.")
 	if ab == "루미너스사인" and ctx.s.players[seat].deck.size() > 0:
 		pushTrigger(ctx, seat, "luminousSign", sid, "네오라이트 V 특성: 덱에서 서포트를 1장 가져올까요?")
+	if ab == "ゆきにしずめる" and GCore.truthy(ctx.s.stadium):
+		pushTrigger(ctx, seat, "snowSink", sid, "파오젠 특성: 스타디움(%s)을 트래쉬할까요?" % GCore.nameOf(ctx, ctx.s.stadium))
 	if ab == "ラピッドバーニア" and ctx.s.players[seat].active != null:
 		pushTrigger(ctx, seat, "rapidVernier", sid, "무쇠잎새 ex 특성: 배틀 포켓몬과 바꾸고 벤치의 에너지를 옮길까요?")
 
@@ -1431,9 +1624,39 @@ static func _initAbilities() -> void:
 		GEffects.then(c, f, [["arcanaShine", {}]])
 	ABILITIES["아르카나 샤인"] = t
 
+	# ── 후딘 · 메가루카리오Z ex (2026-12) ──
+	t = { "once": "pokemon" }
+	t["can"] = func(c: Dictionary, s: int, slot): return "배틀 포켓몬일 때만 쓸 수 있습니다." if not is_same(c.s.players[s].active, slot) else null
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.shuffleSelfIn(c, f)
+	ABILITIES["テレポーター"] = t
+
+	t = { "once": "pokemon" }
+	t["can"] = func(c: Dictionary, s: int, _sl): return GEffects.needDeck(c, s)
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GCore.drawN(c, f.player, 3)
+		GEffects.shuffleSelfIn(c, f)
+	ABILITIES["にげあしドロー"] = t
+
+	t = { "once": "pokemon" }
+	t["can"] = func(c: Dictionary, s: int, _sl): return GEffects.needDeck(c, s)
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [["metalMaker", {}]])
+	ABILITIES["メタルメーカー"] = t
+
+	t = { "once": "pokemon" }
+	t["can"] = func(c: Dictionary, s: int, slot): return "배틀 포켓몬일 때만 쓸 수 있습니다." if not is_same(c.s.players[s].active, slot) else GEffects.needDeck(c, s)
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [GEffects.search("deck", GEffects.SUPPORTER, 1, "hand", { "reveal": true, "prompt": "패로 가져올 서포트를 고르세요." })])
+	ABILITIES["파동 시커"] = t
+
 # ───────────────────────── 기술 ─────────────────────────
 # 기술 처리기: f.data = { sid(공격 포켓몬), base(기본 데미지), attackJa } — 기본: 상대 배틀 포켓몬에게 base
 # ATTACKS[nameJa] = { can?: func(ctx, seat, slot) -> String|null, run: Handler }
+
+## 데미지 카운터를 올릴 수 있는 상대 포켓몬 (배틀 콜로세움이면 배틀 포켓몬만)
+static func counterTargets(ctx: Dictionary, seat: int) -> Array:
+	return GCore.slotsOf(ctx.s, GCore.other(seat)).filter(func(sl): return not GCore.colosseumBlocks(ctx, sl, seat)).map(func(sl): return sl.sid)
 
 static func atkSlot(ctx: Dictionary, f: Dictionary):
 	var fs = GCore.findSlot(ctx.s, str(f.data.get("sid")))
@@ -1737,7 +1960,7 @@ static func _initAttacks() -> void:
 		if f.step == 2 and GEffects._picks(f).size() > 0:
 			var tg = GCore.findSlot(c.s, f.picks[0])
 			if tg != null:
-				GCore.putCounters(c, tg.slot, 1)
+				GCore.putCounters(c, tg.slot, 1, f.player)
 			f.data["left"] = int(f.data.left) - 1
 		var bench: Array = c.s.players[GCore.other(f.player)].bench
 		if int(f.data.left) <= 0 or bench.is_empty():
@@ -2075,6 +2298,121 @@ static func _initAttacks() -> void:
 		GEffects.then(c, f, [["switchOwn", {}]])
 	ATTACKS["텔레포트 브레이크"] = t
 
+	# ── 후딘 · 메가루카리오Z ex (2026-12) ──
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.hit(c, f, GEffects.base(f))
+		GEffects.then(c, f, [["switchOwn", {}]])
+	ATTACKS["テレポートアタック"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [["switchOwn", {}]])
+	ATTACKS["いれかわる"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		var tg = GEffects.oppActive(c, f)
+		if tg != null:
+			GCore.putCounters(c, tg, 2 * c.s.players[f.player].hand.size(), f.player)
+		GEffects.done(c, f)
+	ATTACKS["ハンドパワー"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		var n: int = GCore.slotsOf(c.s, GCore.other(f.player)).filter(func(sl):
+			var r = GCore.slotData(c, sl).pokemon.get("rule")
+			return r == "ex" or r == "mega").size()
+		GEffects.hit(c, f, 60 * n)
+		GEffects.done(c, f)
+	ATTACKS["ぎゃっきょうテール"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		var a = GEffects.atkSlot(c, f)
+		var tg = GEffects.oppActive(c, f)
+		if a != null and tg != null:
+			GCore.dealAttackDamage(c, f.player, a, tg, GEffects.base(f), true, { "ignoreEffects": true })
+		GEffects.done(c, f)
+	ATTACKS["ドリルブレイク"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.hit(c, f, GEffects.base(f))
+		GEffects.then(c, f, [["oppSwitch", {}]])
+	ATTACKS["はねかえす"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		var a = GEffects.atkSlot(c, f)
+		var ms: Array = GCore.energiesOf(c, a).filter(func(e): return GEffects._ebasic(GCore.dataOf(c, e)) and GCore.dataOf(c, e).energy.type == "M") if a != null else []
+		if f.step == 0 and ms.size() >= 3:
+			GEffects.seq(c, f, 1, [["yesno", { "prompt": "강철 에너지 3개를 트래쉬하고 150 데미지를 추가할까요?", "save": "answer" }]])
+			return
+		var extra: bool = f.data.get("answer") == "yes" and ms.size() >= 3
+		if extra:
+			for e in ms.slice(0, 3):
+				GCore.moveCard(c, e, { "zone": "discard", "player": f.player })
+		GEffects.hit(c, f, GEffects.base(f) + (150 if extra else 0))
+		GEffects.done(c, f)
+	ATTACKS["メタリックハンマー"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.hit(c, f, GEffects.base(f))
+		var o := GCore.other(f.player)
+		for iid in c.s.players[o].deck.slice(0, 2):
+			GCore.moveCard(c, iid, { "zone": "discard", "player": o })
+		GEffects.done(c, f)
+	ATTACKS["ほりくずす"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		var a = GEffects.atkSlot(c, f)
+		GEffects.hit(c, f, GEffects.base(f) + (130 if (a != null and GCore.provided(c, a).size() >= 5) else 0))
+		GEffects.done(c, f)
+	ATTACKS["マキシマムドリル"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		var a = GEffects.atkSlot(c, f)
+		if f.step == 0:
+			GEffects.hit(c, f, GEffects.base(f))
+			var ens: Array = GCore.energiesOf(c, a) if a != null else []
+			if ens.is_empty():
+				GEffects.done(c, f)
+				return
+			GCore.ask(c, f, 1, f.player, "pickCards", ens, 1, 1, "패로 되돌릴 에너지를 고르세요.", { "cards": GEffects.cardsOf(c, ens) })
+			return
+		if GEffects._picks(f).size() > 0:
+			GCore.moveCard(c, f.picks[0], { "zone": "hand", "player": f.player })
+		GEffects.done(c, f)
+	ATTACKS["アイシクルループ"] = t
+
+	t = {}
+	t["can"] = func(c: Dictionary, s: int, _sl):
+		var r = GEffects.needDeck(c, s)
+		if r != null:
+			return r
+		return null if GEffects.benchRoom(c, s) > 0 else "벤치가 가득 찼습니다."
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.then(c, f, [GEffects.search("deck", GEffects.BASIC, 2, "bench", { "prompt": "벤치에 낼 기본 포켓몬을 2장까지" })])
+	ATTACKS["なかまをよぶ"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		GEffects.hit(c, f, GEffects.base(f) + (20 if GCore.flip(c, f.player, "전광석화") else 0))
+		GEffects.done(c, f)
+	ATTACKS["전광석화"] = t
+
+	t = {}
+	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
+		var tg = GEffects.oppActive(c, f)
+		var r = GCore.slotData(c, tg).pokemon.get("rule") if tg != null else null
+		GEffects.hit(c, f, GEffects.base(f) + (120 if (r == "ex" or r == "mega") else 0))
+		GEffects.done(c, f)
+	ATTACKS["댄싱피스트"] = t
+
 	t = {}
 	t["run"] = func(c: Dictionary, f: Dictionary) -> void:
 		var mine: Array = GCore.slotsOf(c.s, f.player).filter(func(sl): return sl.damage >= 10)
@@ -2084,7 +2422,7 @@ static func _initAttacks() -> void:
 				GCore.note(c, "옮길 데미지 카운터가 없습니다.")
 				GEffects.done(c, f)
 				return
-			GCore.ask(c, f, 1, f.player, "pickSlot", GCore.slotsOf(c.s, GCore.other(f.player)).map(func(sl): return sl.sid), 1, 1, "내 포켓몬의 데미지 카운터 " + str(n) + "개를 옮겨 올릴 상대 포켓몬")
+			GCore.ask(c, f, 1, f.player, "pickSlot", GEffects.counterTargets(c, f.player), 1, 1, "내 포켓몬의 데미지 카운터 " + str(n) + "개를 옮겨 올릴 상대 포켓몬")
 			return
 		var fs = GCore.findSlot(c.s, f.picks[0])
 		if fs != null:
@@ -2125,8 +2463,10 @@ static func _initAttacks() -> void:
 	# 효과 없는 기술 (기본 데미지만)
 	for plain_ja in ["ひだね", "ひをはく", "かぜおこし", "つばさでうつ", "つぶやく", "おにび", "たいあたり", "パワージェム", "ちょっとうらむ", "かみつく", "リューズヘッド",
 		"ジェットヘッド", "スキップ", "クォーツシャイン", "スピードウイング", "ずつき", "サイコショット", "ビンタ", "アームプレス", "マグネブラスト",
-		"물기", "날카로운날개", "어둠엄니", "정권찌르기", "다이아크", "회전어택", "물뿌리기", "할퀴기", "루나블라스트"]:
+		"물기", "날카로운날개", "어둠엄니", "정권찌르기", "다이아크", "회전어택", "물뿌리기", "할퀴기", "루나블라스트",
+		"ビーム", "ちょうねんりき", "ぶつかる", "ランドクラッシュ", "けとばす", "ツメをたてる"]:
 		ATTACKS[plain_ja] = plain
+	ATTACKS["アイアンタックル"] = ATTACKS["とつげき"]
 
 const TM_ATTACK := { "name": "에볼루션", "nameJa": "TM_EVOLUTION", "cost": ["C"], "damage": 0, "op": "", "text": "자신의 벤치 포켓몬을 2마리까지 골라, 각각 덱에서 그 포켓몬으로부터 진화하는 카드를 찾아 진화시킨다." }
 
@@ -2406,9 +2746,9 @@ static func _initFrames3() -> void:
 		if f.step == 2 and GEffects._picks(f).size() > 0:
 			var t = GCore.findSlot(ctx.s, f.picks[0])
 			if t != null:
-				GCore.putCounters(ctx, t.slot, 1)
+				GCore.putCounters(ctx, t.slot, 1, f.player)
 			f.data["left"] = int(f.data.left) - 1
-		var opts: Array = GCore.slotsOf(ctx.s, GCore.other(f.player)).map(func(sl): return sl.sid)
+		var opts: Array = GEffects.counterTargets(ctx, f.player)
 		if int(f.data.left) <= 0 or opts.is_empty():
 			GEffects.done(ctx, f)
 			return
@@ -2494,10 +2834,11 @@ static func updateBench(ctx: Dictionary) -> void:
 
 const PASSIVE := ["スカイライン", "いたずらロック", "ダイヤコート", "フェアリーゾーン", "ふくがん", "みがる", "ろうれんのわざ", "がんばりハート", "エースキャンセラー",
 	"ブーストしんか", "にじいろDNA", "ほうせきさがし", "れんごくしはい", "フライングエントリー", "ラピッドバーニア",
+	"サイコドロー", "はなのカーテン", "ゆきにしずめる",
 	"벤치배리어", "파도의 베일", "로스트 프로바이드", "와일드스타일", "다크시그널", "루미너스사인"]
-const TOOLS := ["반짝이는 결정", "풍선", "오기머리띠", "용기의부적", "학습장치", "부스트에너지 미래", "기술머신 에볼루션", "하늘의 봉인석"]
-const STADIUMS := ["제로의 대공동", "재밍타워", "그래비티 마운틴", "보울마을", "악의 탑", "정상으로 가는 눈길", "무너진 스타디움", "신오신전"]
-const SPECIAL_ENERGY := ["제트 에너지", "네오 어퍼 에너지", "루미너스 에너지", "일격 에너지", "캡쳐 에너지"]
+const TOOLS := ["반짝이는 결정", "풍선", "오기머리띠", "용기의부적", "학습장치", "부스트에너지 미래", "기술머신 에볼루션", "하늘의 봉인석", "히어로 망토", "릴리에의 진주"]
+const STADIUMS := ["제로의 대공동", "재밍타워", "그래비티 마운틴", "보울마을", "악의 탑", "정상으로 가는 눈길", "무너진 스타디움", "신오신전", "배틀 콜로세움"]
+const SPECIAL_ENERGY := ["제트 에너지", "네오 어퍼 에너지", "루미너스 에너지", "일격 에너지", "캡쳐 에너지", "텔레패스 초 에너지", "리치 에너지"]
 
 ## 카드 효과가 자동화되었는가 (화면에 "수동" 표시용, 데이터 테스트에서 전부 true 인지 검사)
 static func isAutomated(d: Dictionary) -> bool:

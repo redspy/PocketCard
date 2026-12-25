@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-20T03:26:48.011Z",
+ "generated": "2026-12-25T07:47:28.312Z",
  "cards": {
   "SV7_076": {
    "id": "SV7_076",
@@ -4279,6 +4279,765 @@
    "kind": "trainer",
    "text": "서로의 필드의 포켓몬에게 붙어 있는 특수 에너지의 효과는 모두 없어지고 {C}에너지 1개분으로 작용한다.",
    "trainer": "stadium"
+  },
+  "M1S_036": {
+   "id": "M1S_036",
+   "name": "캐이시",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 0,
+    "from": null,
+    "hp": 50,
+    "type": "P",
+    "weak": "D",
+    "resist": "F",
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "순간이동어택",
+      "nameJa": "テレポートアタック",
+      "cost": [
+       "P"
+      ],
+      "damage": 10,
+      "op": "",
+      "text": "このポケモンをベンチポケモンと入れ替える。"
+     }
+    ],
+    "abilities": []
+   }
+  },
+  "SV6_047": {
+   "id": "SV6_047",
+   "name": "캐이시",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 0,
+    "from": null,
+    "hp": 40,
+    "type": "P",
+    "weak": "D",
+    "resist": "F",
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "빔",
+      "nameJa": "ビーム",
+      "cost": [
+       "P"
+      ],
+      "damage": 10,
+      "op": "",
+      "text": ""
+     }
+    ],
+    "abilities": [
+     {
+      "name": "텔레포터",
+      "nameJa": "テレポーター",
+      "text": "このポケモンがバトル場にいるなら、自分の番に1回使える。このポケモンと、ついているすべてのカードを、自分の山札にもどして切る。"
+     }
+    ]
+   }
+  },
+  "M1S_037": {
+   "id": "M1S_037",
+   "name": "윤겔라",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 1,
+    "from": "캐이시",
+    "hp": 80,
+    "type": "P",
+    "weak": "D",
+    "resist": "F",
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "초염동력",
+      "nameJa": "ちょうねんりき",
+      "cost": [
+       "P"
+      ],
+      "damage": 30,
+      "op": "",
+      "text": ""
+     }
+    ],
+    "abilities": [
+     {
+      "name": "사이코드로",
+      "nameJa": "サイコドロー",
+      "text": "自分の番に、このカードを手札から出して進化させたとき、1回使える。自分の山札を2枚引く。"
+     }
+    ]
+   }
+  },
+  "M1S_038": {
+   "id": "M1S_038",
+   "name": "후딘",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 2,
+    "from": "윤겔라",
+    "hp": 140,
+    "type": "P",
+    "weak": "D",
+    "resist": "F",
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "핸드파워",
+      "nameJa": "ハンドパワー",
+      "cost": [
+       "P"
+      ],
+      "damage": 0,
+      "op": "",
+      "text": "自分の手札の枚数×2個ぶんのダメカンを、相手のバトルポケモンにのせる。"
+     }
+    ],
+    "abilities": [
+     {
+      "name": "사이코드로",
+      "nameJa": "サイコドロー",
+      "text": "自分の番に、このカードを手札から出して進化させたとき、1回使える。自分の山札を3枚引く。"
+     }
+    ]
+   }
+  },
+  "SV9_078": {
+   "id": "SV9_078",
+   "name": "노고치",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 0,
+    "from": null,
+    "hp": 70,
+    "type": "C",
+    "weak": "F",
+    "resist": null,
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "교체하기",
+      "nameJa": "いれかわる",
+      "cost": [
+       "C"
+      ],
+      "damage": 0,
+      "op": "",
+      "text": "このポケモンをベンチポケモンと入れ替える。"
+     },
+     {
+      "name": "부딪치기",
+      "nameJa": "ぶつかる",
+      "cost": [
+       "C",
+       "C"
+      ],
+      "damage": 20,
+      "op": "",
+      "text": ""
+     }
+    ],
+    "abilities": []
+   }
+  },
+  "SV5K_057": {
+   "id": "SV5K_057",
+   "name": "노고고치",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 1,
+    "from": "노고치",
+    "hp": 140,
+    "type": "C",
+    "weak": "F",
+    "resist": null,
+    "retreat": 3,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "랜드크래시",
+      "nameJa": "ランドクラッシュ",
+      "cost": [
+       "C",
+       "C",
+       "C"
+      ],
+      "damage": 90,
+      "op": "",
+      "text": ""
+     }
+    ],
+    "abilities": [
+     {
+      "name": "도주 드로",
+      "nameJa": "にげあしドロー",
+      "text": "自分の番に1回使える。自分の山札を3枚引く。その後、このポケモンと、ついているすべてのカードを、山札にもどして切る。"
+     }
+    ]
+   }
+  },
+  "SV9_079": {
+   "id": "SV9_079",
+   "name": "노고고치 ex",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 1,
+    "from": "노고치",
+    "hp": 270,
+    "type": "C",
+    "weak": "F",
+    "resist": null,
+    "retreat": 3,
+    "rule": "ex",
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "역경테일",
+      "nameJa": "ぎゃっきょうテール",
+      "cost": [
+       "C"
+      ],
+      "damage": 60,
+      "op": "×",
+      "text": "相手の場の「ポケモンex」の数×60ダメージ。"
+     },
+     {
+      "name": "드릴브레이크",
+      "nameJa": "ドリルブレイク",
+      "cost": [
+       "C",
+       "C",
+       "C"
+      ],
+      "damage": 150,
+      "op": "",
+      "text": "このワザのダメージは、相手のバトルポケモンにかかっている効果を計算しない。"
+     }
+    ],
+    "abilities": []
+   }
+  },
+  "SV9a_006": {
+   "id": "SV9a_006",
+   "name": "쉐이미",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 0,
+    "from": null,
+    "hp": 80,
+    "type": "G",
+    "weak": "R",
+    "resist": null,
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "걷어차기",
+      "nameJa": "けとばす",
+      "cost": [
+       "C",
+       "C"
+      ],
+      "damage": 30,
+      "op": "",
+      "text": ""
+     }
+    ],
+    "abilities": [
+     {
+      "name": "꽃 커튼",
+      "nameJa": "はなのカーテン",
+      "text": "このポケモンがいるかぎり、自分のベンチポケモン（「ルールを持つポケモン」をのぞく）全員は、相手のワザのダメージを受けない。"
+     }
+    ]
+   }
+  },
+  "M2_115": {
+   "id": "M2_115",
+   "name": "빛나",
+   "kind": "trainer",
+   "text": "自分の山札から「たねポケモン」「1進化ポケモン」「2進化ポケモン」を1枚ずつ選び、相手に見せて、手札に加える。そして山札を切る。 サポートは、自分の番に1枚しか使えない。",
+   "trainer": "supporter"
+  },
+  "M6a_102": {
+   "id": "M6a_102",
+   "name": "포켓패드",
+   "kind": "trainer",
+   "text": "自分の山札からポケモン（「ルールを持つポケモン」をのぞく）を1枚選び、相手に見せて、手札に加える。そして山札を切る。",
+   "trainer": "item"
+  },
+  "M3_103": {
+   "id": "M3_103",
+   "name": "원더패치",
+   "kind": "trainer",
+   "text": "自分のトラッシュから「基本エネルギー」を1枚選び、ベンチのポケモンにつける。",
+   "trainer": "item"
+  },
+  "SV9a_056": {
+   "id": "SV9a_056",
+   "name": "성스러운분말",
+   "kind": "trainer",
+   "text": "自分のトラッシュからポケモンを5枚まで選び、相手に見せて、山札にもどして切る。",
+   "trainer": "item"
+  },
+  "M4_073": {
+   "id": "M4_073",
+   "name": "스페셜 레드카드",
+   "kind": "trainer",
+   "text": "このカードは、相手のサイドの残り枚数が3枚以下のときにしか使えない。相手は相手自身の手札をすべてウラにして切り、山札の下にもどす。その後、相手は山札を3枚引く。",
+   "trainer": "item"
+  },
+  "SV9_092": {
+   "id": "SV9_092",
+   "name": "릴리에의 진주",
+   "kind": "trainer",
+   "text": "このカードをつけている「リーリエのポケモン」が、相手のポケモンからワザのダメージを受けてきぜつしたとき、とられるサイドは1枚少なくなる。",
+   "trainer": "tool"
+  },
+  "M2_079": {
+   "id": "M2_079",
+   "name": "배틀 콜로세움",
+   "kind": "trainer",
+   "text": "おたがいのベンチポケモン全員は、相手のワザや特性の効果で、ダメカンがのらない。［ワザのダメージは受ける。］ スタジアムは、自分の番に1枚、バトル場の横に出せる。別のスタジアムが場に出たなら、このカードをトラッシュする。同じ名前のスタジアムは場に出せない。",
+   "trainer": "stadium"
+  },
+  "M3_079": {
+   "id": "M3_079",
+   "name": "텔레패스 초 에너지",
+   "kind": "energy",
+   "text": "このカードは、ポケモンについているかぎり、エネルギー1個ぶんとしてはたらく。このカードを手札からポケモンにつけたとき、自分の山札からタイプのたねポケモンを2枚まで選び、ベンチに出す。そして山札を切る。",
+   "energy": {
+    "basic": false,
+    "type": null
+   }
+  },
+  "SV7a_064": {
+   "id": "SV7a_064",
+   "name": "리치 에너지",
+   "kind": "energy",
+   "text": "このカードは、ポケモンについているかぎり、エネルギー1個ぶんとしてはたらく。\n\nこのカードを手札からポケモンにつけたとき、自分の山札を4枚引く。",
+   "energy": {
+    "basic": false,
+    "type": null
+   },
+   "ace": true
+  },
+  "SV5M_046": {
+   "id": "SV5M_046",
+   "name": "메탕",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 0,
+    "from": null,
+    "hp": 70,
+    "type": "M",
+    "weak": "R",
+    "resist": "G",
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "발톱세우기",
+      "nameJa": "ツメをたてる",
+      "cost": [
+       "M"
+      ],
+      "damage": 10,
+      "op": "",
+      "text": ""
+     },
+     {
+      "name": "아이언 태클",
+      "nameJa": "アイアンタックル",
+      "cost": [
+       "M",
+       "C",
+       "C"
+      ],
+      "damage": 50,
+      "op": "",
+      "text": "このポケモンにも10ダメージ。"
+     }
+    ],
+    "abilities": []
+   }
+  },
+  "SV5M_047": {
+   "id": "SV5M_047",
+   "name": "메탕구",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 1,
+    "from": "메탕",
+    "hp": 100,
+    "type": "M",
+    "weak": "R",
+    "resist": "G",
+    "retreat": 2,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "빔",
+      "nameJa": "ビーム",
+      "cost": [
+       "M",
+       "C",
+       "C"
+      ],
+      "damage": 60,
+      "op": "",
+      "text": ""
+     }
+    ],
+    "abilities": [
+     {
+      "name": "메탈 메이커",
+      "nameJa": "メタルメーカー",
+      "text": "自分の番に1回使える。自分の山札を上から4枚見て、その中から「基本[M]エネルギー」を好きなだけ選び、自分のポケモンに好きなようにつける。残りのカードはすべてウラにして切り、山札の下にもどす。"
+     }
+    ]
+   }
+  },
+  "M4_059": {
+   "id": "M4_059",
+   "name": "메타그로스",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 2,
+    "from": "메탕구",
+    "hp": 180,
+    "type": "M",
+    "weak": "R",
+    "resist": "G",
+    "retreat": 3,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "되받아치기",
+      "nameJa": "はねかえす",
+      "cost": [
+       "M"
+      ],
+      "damage": 60,
+      "op": "",
+      "text": "相手のバトルポケモンをベンチポケモンと入れ替える。［バトル場に出すポケモンは相手が選ぶ。］"
+     },
+     {
+      "name": "메탈릭해머",
+      "nameJa": "メタリックハンマー",
+      "cost": [
+       "M",
+       "M",
+       "M",
+       "C"
+      ],
+      "damage": 150,
+      "op": "+",
+      "text": "のぞむなら、このポケモンについている[M]エネルギーを3個トラッシュし、150ダメージ追加。"
+     }
+    ],
+    "abilities": []
+   }
+  },
+  "SVM_064": {
+   "id": "SVM_064",
+   "name": "리오르",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 0,
+    "from": null,
+    "hp": 70,
+    "type": "F",
+    "weak": "P",
+    "resist": null,
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "전광석화",
+      "nameJa": "전광석화",
+      "cost": [
+       "F"
+      ],
+      "damage": 10,
+      "op": "+",
+      "text": "동전을 1번 던져서 앞면이 나오면 20데미지를 추가한다."
+     }
+    ],
+    "abilities": []
+   }
+  },
+  "M7_057": {
+   "id": "M7_057",
+   "name": "메가루카리오Z ex",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 1,
+    "from": "리오르",
+    "hp": 330,
+    "type": "M",
+    "weak": "R",
+    "resist": "G",
+    "retreat": 2,
+    "rule": "mega",
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "댄싱피스트",
+      "nameJa": "댄싱피스트",
+      "cost": [
+       "M",
+       "M"
+      ],
+      "damage": 120,
+      "op": "+",
+      "text": "상대의 배틀 포켓몬이 「포켓몬 ex」라면 120데미지를 추가한다."
+     }
+    ],
+    "abilities": [
+     {
+      "name": "파동 시커",
+      "nameJa": "파동 시커",
+      "text": "이 포켓몬이 배틀필드에 있다면 자신의 차례에 1번 사용할 수 있다. 자신의 덱에서 서포트를 1장 선택해서 상대에게 보여주고 패로 가져온다. 그리고 덱을 섞는다."
+     }
+    ]
+   }
+  },
+  "M5_044": {
+   "id": "M5_044",
+   "name": "두더류",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 0,
+    "from": null,
+    "hp": 70,
+    "type": "F",
+    "weak": "G",
+    "resist": null,
+    "retreat": 2,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "동료부르기",
+      "nameJa": "なかまをよぶ",
+      "cost": [
+       "C"
+      ],
+      "damage": 0,
+      "op": "",
+      "text": "自分の山札からたねポケモンを2枚まで選び、ベンチに出す。そして山札を切る。"
+     },
+     {
+      "name": "발톱세우기",
+      "nameJa": "ツメをたてる",
+      "cost": [
+       "C",
+       "C",
+       "C"
+      ],
+      "damage": 50,
+      "op": "",
+      "text": ""
+     }
+    ],
+    "abilities": []
+   }
+  },
+  "M5_063": {
+   "id": "M5_063",
+   "name": "메가몰드류 ex",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 1,
+    "from": "두더류",
+    "hp": 340,
+    "type": "M",
+    "weak": "R",
+    "resist": "G",
+    "retreat": 4,
+    "rule": "mega",
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "파서부수기",
+      "nameJa": "ほりくずす",
+      "cost": [
+       "M",
+       "M"
+      ],
+      "damage": 90,
+      "op": "",
+      "text": "相手の山札を上から2枚トラッシュする。"
+     },
+     {
+      "name": "맥시멈드릴",
+      "nameJa": "マキシマムドリル",
+      "cost": [
+       "M",
+       "M",
+       "M"
+      ],
+      "damage": 200,
+      "op": "+",
+      "text": "このワザを使うためのエネルギーより、2個多くエネルギーがついているなら、130ダメージ追加。"
+     }
+    ],
+    "abilities": []
+   }
+  },
+  "SV8_032": {
+   "id": "SV8_032",
+   "name": "파오젠",
+   "kind": "pokemon",
+   "text": "",
+   "pokemon": {
+    "stage": 0,
+    "from": null,
+    "hp": 120,
+    "type": "W",
+    "weak": "M",
+    "resist": null,
+    "retreat": 1,
+    "rule": null,
+    "tera": false,
+    "future": false,
+    "attacks": [
+     {
+      "name": "아이시클루프",
+      "nameJa": "アイシクルループ",
+      "cost": [
+       "W",
+       "W",
+       "C"
+      ],
+      "damage": 120,
+      "op": "",
+      "text": "このポケモンについているエネルギーを1個選び、手札にもどす。"
+     }
+    ],
+    "abilities": [
+     {
+      "name": "스노 싱크",
+      "nameJa": "ゆきにしずめる",
+      "text": "自分の番に、このカードを手札からベンチに出したとき、1回使える。場に出ているスタジアムをトラッシュする。"
+     }
+    ]
+   }
+  },
+  "SV9a_063": {
+   "id": "SV9a_063",
+   "name": "저지맨",
+   "kind": "trainer",
+   "text": "おたがいのプレイヤーは、それぞれ手札をすべて山札にもどして切る。その後、それぞれ山札を4枚引く。",
+   "trainer": "supporter"
+  },
+  "SV9_096": {
+   "id": "SV9_096",
+   "name": "웅의 스카우트",
+   "kind": "trainer",
+   "text": "自分の山札からたねポケモンを2枚まで、または進化ポケモンを1枚選び、相手に見せて、手札に加える。そして山札を切る。",
+   "trainer": "supporter"
+  },
+  "SV10_091": {
+   "id": "SV10_091",
+   "name": "로켓단의 람다",
+   "kind": "trainer",
+   "text": "自分の山札からトレーナーズを1枚選び、相手に見せて、手札に加える。そして山札を切る。",
+   "trainer": "supporter"
+  },
+  "M4_078": {
+   "id": "M4_078",
+   "name": "지프",
+   "kind": "trainer",
+   "text": "自分のトラッシュから「基本[M]エネルギー」を2枚まで選び、自分の[M]ポケモン1匹につける。",
+   "trainer": "supporter"
+  },
+  "M1S_059": {
+   "id": "M1S_059",
+   "name": "민진의 헤아림",
+   "kind": "trainer",
+   "text": "自分の「メガシンカex」1匹のHPを、すべて回復する。その後、回復したポケモンについているエネルギーを、すべて手札にもどす。",
+   "trainer": "supporter"
+  },
+  "M1L_061": {
+   "id": "M1L_061",
+   "name": "릴리에의 결심",
+   "kind": "trainer",
+   "text": "自分の手札をすべて山札にもどして切る。その後、山札を6枚引く。自分のサイドの残り枚数が6枚なら、引く枚数は8枚になる。 サポートは、自分の番に1枚しか使えない。",
+   "trainer": "supporter"
+  },
+  "M7_077": {
+   "id": "M7_077",
+   "name": "코르니의 진심",
+   "kind": "trainer",
+   "text": "이 차례에 자신의 「메가진화 ex」가 사용하는 기술이 상대의 배틀 포켓몬에게 주는 데미지는 상대가 이미 가져간 프라이즈 1장당 「+20」이 된다.",
+   "trainer": "supporter"
+  },
+  "M4_107": {
+   "id": "M4_107",
+   "name": "툴스크래퍼",
+   "kind": "trainer",
+   "text": "おたがいの場のポケモンについている「ポケモンのどうぐ」を2枚まで選び、トラッシュする。",
+   "trainer": "item"
+  },
+  "SV5M_066": {
+   "id": "SV5M_066",
+   "name": "히어로 망토",
+   "kind": "trainer",
+   "text": "このカードをつけているポケモンの最大HPは「＋100」される。",
+   "trainer": "tool",
+   "ace": true
   }
  }
 }

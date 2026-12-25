@@ -238,7 +238,9 @@ export function makeAiBot(cat: Catalog, db: CardDB): Bot {
         return attacks0.some((m) => canKo(estimate(act, Number((m.input as { index: number }).index)), oppAct));
       }
       if (ab === '검의 포효') return false;   // 쓰면 차례가 끝남 → 맨 마지막에 (아래 7번 뒤)
-      const drawy = ['さかてにとる', 'リスタート', 'ボーナスコイン', 'ルナサイクル', 'ていさつしれい', '리파인'];
+      if (ab === 'テレポーター') return false;   // 자기를 덱으로 되돌림 (봇은 안 씀)
+      if (ab === 'にげあしドロー' && s === act && !me.bench.length) return false;   // 필드에 포켓몬이 없어지면 짐
+      const drawy = ['さかてにとる', 'リスタート', 'ボーナスコイン', 'ルナサイクル', 'ていさつしれい', '리파인', 'にげあしドロー'];
       if (lowDeck && drawy.includes(ab ?? '')) return false;
       return true;
     });
@@ -266,6 +268,9 @@ export function makeAiBot(cat: Catalog, db: CardDB): Bot {
       if (nm === '릴리에의 결심' && ((handN > 5 && !noEnergy) || lowDeck)) continue;
       if (nm === '모야모' && lowDeck && handN > 2) continue;
       if ((nm === '태권왕의 수련' || nm === '카지') && !(actBest && act && missing(act, actBest.cost).length === 0 && top(oppAct)?.pokemon?.rule)) continue;
+      if (nm === '코르니의 진심' && !(actBest && act && missing(act, actBest.cost).length === 0 && top(act)?.pokemon?.rule === 'mega')) continue;
+      // 민진의 헤아림은 에너지를 모두 패로 되돌리므로 많이 다쳤을 때만
+      if (nm === '민진의 헤아림' && ![me.active, ...me.bench].some((x) => x && top(x)?.pokemon?.rule === 'mega' && x.damage >= 150)) continue;
       if (d?.trainer === 'stadium' && view.stadium) continue;
       return strip(t);
     }

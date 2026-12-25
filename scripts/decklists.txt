@@ -339,3 +339,56 @@
 1 Fighting Energy MEE 14
 1 Fire Energy MEE 10
 1 Grass Energy MEE 9
+
+## alakazam | 후딘 | Regional Las Vegas 2026-12-03 시니어 우승 (Annabelle O.)
+3 Abra MEG 54
+1 Abra TWM 80
+4 Kadabra MEG 55
+3 Alakazam MEG 56
+3 Dunsparce JTG 120
+2 Dudunsparce TEF 129
+1 Dudunsparce ex JTG 121
+2 Lillie's Clefairy ex JTG 56
+1 Fezandipiti ex ASC 142
+1 Genesect SFA 40
+1 Shaymin DRI 10
+4 Hilda WHT 84
+4 Dawn PFL 87
+2 Boss's Orders MEG 114 ko=MC_709
+4 Buddy-Buddy Poffin TEF 144 ko=M1S_083
+4 Poké Pad POR 81
+3 Wondrous Patch PFL 94 ko=M3_103
+2 Rare Candy MEG 125 ko=MC_656
+1 Sacred Ash DRI 168
+1 Special Red Card CRI 82 ko=M4_073
+3 Lillie's Pearl JTG 151 ko=SV9_092
+3 Battle Cage PFL 85
+4 Telepathic Psychic Energy POR 88
+2 Psychic Energy MEE 13
+1 Enriching Energy SSP 191
+
+## lucario | 메가루카리오Z ex | 시티리그 교토 2026-12-23 우승
+4 Beldum TEF 113
+4 Metang TEF 114
+1 Metagross CRI 61
+3 Riolu PRE 50
+3 Mega Lucario Z ex ko=M7_057
+3 Genesect ex BLK 67
+2 Drilbur PBL 46
+1 Mega Excadrill ex PBL 65
+1 Chien-Pao SSP 56
+3 Boss's Orders MEG 114 ko=MC_709
+2 Judge POR 76
+1 Brock's Scouting JTG 146
+1 Team Rocket's Petrel DRI 176 ko=SV10_091
+1 Philippe CRI 79 ko=M4_078
+1 Wally's Compassion MEG 132 ko=M1S_059
+1 Black Belt's Training JTG 143 ko=M2a_221
+1 Lillie's Determination MEG 119 ko=M1L_061
+1 Korrina's Determination ko=M7_077
+4 Buddy-Buddy Poffin TEF 144 ko=M1S_083
+4 Ultra Ball MEG 131 ko=MC_673
+1 Poké Pad POR 81
+1 Tool Scrapper ASC 212
+1 Hero's Cape TEF 152 ko=SV5M_066
+15 Metal Energy MEE 16 ko=SV4M_095

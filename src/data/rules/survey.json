@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-19T21:34:09.711Z",
+  "generated": "2026-12-25T07:45:06.170Z",
   "cards": [
     {
       "code": "SV7_076",
@@ -691,7 +691,8 @@
         "charizard": 1,
         "dragapult": 4,
         "gardevoir": 4,
-        "pachirisu": 4
+        "pachirisu": 4,
+        "lucario": 4
       },
       "rules": {
         "jp": "MC-651",
@@ -722,7 +723,9 @@
         "flareon": 2,
         "charizard": 4,
         "gholdengo": 1,
-        "dragapult": 4
+        "dragapult": 4,
+        "alakazam": 4,
+        "lucario": 4
       },
       "rules": {
         "jp": "M1S-081",
@@ -966,7 +969,9 @@
         "charizard": 2,
         "gholdengo": 3,
         "dragapult": 2,
-        "pachirisu": 4
+        "pachirisu": 4,
+        "alakazam": 2,
+        "lucario": 3
       },
       "rules": {
         "jp": "MC-724",
@@ -1113,7 +1118,8 @@
       "name": "태권왕의 수련",
       "kind": "trainer",
       "decks": {
-        "flareon": 1
+        "flareon": 1,
+        "lucario": 1
       },
       "rules": {
         "jp": "M2a-220",
@@ -1978,7 +1984,8 @@
       "decks": {
         "charizard": 4,
         "dragapult": 1,
-        "gardevoir": 3
+        "gardevoir": 3,
+        "alakazam": 2
       },
       "rules": {
         "jp": "MC-655",
@@ -2385,7 +2392,8 @@
       "name": "게노세크트 ex",
       "kind": "pokemon",
       "decks": {
-        "gholdengo": 1
+        "gholdengo": 1,
+        "lucario": 3
       },
       "rules": {
         "jp": "SV11B-069",
@@ -2759,7 +2767,8 @@
       "kind": "energy",
       "decks": {
         "gholdengo": 3,
-        "pachirisu": 4
+        "pachirisu": 4,
+        "lucario": 15
       },
       "rules": null
     },
@@ -3336,7 +3345,8 @@
       "name": "투희",
       "kind": "trainer",
       "decks": {
-        "dragapult": 2
+        "dragapult": 2,
+        "alakazam": 4
       },
       "rules": {
         "jp": "SV11W-085",
@@ -3365,7 +3375,8 @@
       "kind": "energy",
       "decks": {
         "dragapult": 2,
-        "gardevoir": 8
+        "gardevoir": 8,
+        "alakazam": 2
       },
       "rules": null
     },
@@ -3873,7 +3884,8 @@
       "name": "릴리에의 삐삐 ex",
       "kind": "pokemon",
       "decks": {
-        "gardevoir": 1
+        "gardevoir": 1,
+        "alakazam": 2
       },
       "rules": {
         "jp": "SV9-033",
@@ -3924,7 +3936,8 @@
       "name": "기로치 ex",
       "kind": "pokemon",
       "decks": {
-        "gardevoir": 1
+        "gardevoir": 1,
+        "alakazam": 1
       },
       "rules": {
         "jp": "SV6a-038",
@@ -4629,7 +4642,8 @@
       "name": "게노세크트",
       "kind": "pokemon",
       "decks": {
-        "pachirisu": 1
+        "pachirisu": 1,
+        "alakazam": 1
       },
       "rules": {
         "jp": "SV6a-040",
@@ -6341,6 +6355,1276 @@
         "energyType": null,
         "effect": "おたがいの場のポケモンについている特殊エネルギーの効果はすべてなくなり、[C]エネルギー1個ぶんとしてはたらく。",
         "rarity": "None"
+      }
+    },
+    {
+      "code": "M1S_036",
+      "name": "캐이시",
+      "kind": "pokemon",
+      "decks": {
+        "alakazam": 3
+      },
+      "rules": {
+        "jp": "M1S-036",
+        "name": "ケーシィ",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "hp": 50,
+        "types": [
+          "Psychic"
+        ],
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "name": "テレポートアタック",
+            "damage": 10,
+            "effect": "このポケモンをベンチポケモンと入れ替える。"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat": 1,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Common"
+      }
+    },
+    {
+      "code": "SV6_047",
+      "name": "캐이시",
+      "kind": "pokemon",
+      "decks": {
+        "alakazam": 1
+      },
+      "rules": {
+        "jp": "SV6-047",
+        "name": "ケーシィ",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "hp": 40,
+        "types": [
+          "Psychic"
+        ],
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "H",
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "テレポーター",
+            "effect": "このポケモンがバトル場にいるなら、自分の番に1回使える。このポケモンと、ついているすべてのカードを、自分の山札にもどして切る。"
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "name": "ビーム",
+            "damage": 10,
+            "effect": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "x2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat": 1,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Common"
+      }
+    },
+    {
+      "code": "M1S_037",
+      "name": "윤겔라",
+      "kind": "pokemon",
+      "decks": {
+        "alakazam": 4
+      },
+      "rules": {
+        "jp": "M1S-037",
+        "name": "ユンゲラー",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "hp": 80,
+        "types": [
+          "Psychic"
+        ],
+        "evolveFrom": "ケーシィ",
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "サイコドロー",
+            "effect": "自分の番に、このカードを手札から出して進化させたとき、1回使える。自分の山札を2枚引く。"
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "name": "ちょうねんりき",
+            "damage": 30,
+            "effect": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat": 1,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M1S_038",
+      "name": "후딘",
+      "kind": "pokemon",
+      "decks": {
+        "alakazam": 3
+      },
+      "rules": {
+        "jp": "M1S-038",
+        "name": "フーディン",
+        "category": "Pokemon",
+        "stage": "Stage2",
+        "hp": 140,
+        "types": [
+          "Psychic"
+        ],
+        "evolveFrom": "ユンゲラー",
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "サイコドロー",
+            "effect": "自分の番に、このカードを手札から出して進化させたとき、1回使える。自分の山札を3枚引く。"
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "name": "ハンドパワー",
+            "damage": null,
+            "effect": "自分の手札の枚数×2個ぶんのダメカンを、相手のバトルポケモンにのせる。"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat": 1,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Rare"
+      }
+    },
+    {
+      "code": "SV9_078",
+      "name": "노고치",
+      "kind": "pokemon",
+      "decks": {
+        "alakazam": 3
+      },
+      "rules": {
+        "jp": "SV9-078",
+        "name": "ノコッチ",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "hp": 70,
+        "types": [
+          "Colorless"
+        ],
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "name": "いれかわる",
+            "damage": null,
+            "effect": "このポケモンをベンチポケモンと入れ替える。"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "name": "ぶつかる",
+            "damage": 20,
+            "effect": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": null,
+        "retreat": 1,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Common"
+      }
+    },
+    {
+      "code": "SV5K_057",
+      "name": "노고고치",
+      "kind": "pokemon",
+      "decks": {
+        "alakazam": 2
+      },
+      "rules": {
+        "jp": "SV5K-057",
+        "name": "ノココッチ",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "hp": 140,
+        "types": [
+          "Colorless"
+        ],
+        "evolveFrom": "ノコッチ",
+        "suffix": null,
+        "regulationMark": "H",
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "にげあしドロー",
+            "effect": "自分の番に1回使える。自分の山札を3枚引く。その後、このポケモンと、ついているすべてのカードを、山札にもどして切る。"
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "name": "ランドクラッシュ",
+            "damage": 90,
+            "effect": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "x2"
+          }
+        ],
+        "resistances": [],
+        "retreat": 3,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Rare"
+      }
+    },
+    {
+      "code": "SV9_079",
+      "name": "노고고치 ex",
+      "kind": "pokemon",
+      "decks": {
+        "alakazam": 1
+      },
+      "rules": {
+        "jp": "SV9-079",
+        "name": "ノココッチex",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "hp": 270,
+        "types": [
+          "Colorless"
+        ],
+        "evolveFrom": "ノコッチ",
+        "suffix": "ex",
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "name": "ぎゃっきょうテール",
+            "damage": "60×",
+            "effect": "相手の場の「ポケモンex」の数×60ダメージ。"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "name": "ドリルブレイク",
+            "damage": 150,
+            "effect": "このワザのダメージは、相手のバトルポケモンにかかっている効果を計算しない。"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": null,
+        "retreat": 3,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Double rare"
+      }
+    },
+    {
+      "code": "SV9a_006",
+      "name": "쉐이미",
+      "kind": "pokemon",
+      "decks": {
+        "alakazam": 1
+      },
+      "rules": {
+        "jp": "SV9a-006",
+        "name": "シェイミ",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "hp": 80,
+        "types": [
+          "Grass"
+        ],
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "はなのカーテン",
+            "effect": "このポケモンがいるかぎり、自分のベンチポケモン（「ルールを持つポケモン」をのぞく）全員は、相手のワザのダメージを受けない。"
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "name": "けとばす",
+            "damage": 30,
+            "effect": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": null,
+        "retreat": 1,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M2_115",
+      "name": "빛나",
+      "kind": "trainer",
+      "decks": {
+        "alakazam": 4
+      },
+      "rules": {
+        "jp": "M2-115",
+        "name": "ヒカリ",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Supporter",
+        "energyType": null,
+        "effect": "自分の山札から「たねポケモン」「1進化ポケモン」「2進化ポケモン」を1枚ずつ選び、相手に見せて、手札に加える。そして山札を切る。 サポートは、自分の番に1枚しか使えない。",
+        "rarity": "Special illustration rare"
+      }
+    },
+    {
+      "code": "M6a_102",
+      "name": "포켓패드",
+      "kind": "trainer",
+      "decks": {
+        "alakazam": 4,
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "M6a-102",
+        "name": "ポケパッド",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "J",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Item",
+        "energyType": null,
+        "effect": "自分の山札からポケモン（「ルールを持つポケモン」をのぞく）を1枚選び、相手に見せて、手札に加える。そして山札を切る。",
+        "rarity": "None"
+      }
+    },
+    {
+      "code": "M3_103",
+      "name": "원더패치",
+      "kind": "trainer",
+      "decks": {
+        "alakazam": 3
+      },
+      "rules": {
+        "jp": "M3-104",
+        "name": "ワンダーパッチ",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Item",
+        "energyType": null,
+        "effect": "自分のトラッシュから「基本エネルギー」を1枚選び、ベンチのポケモンにつける。",
+        "rarity": "Ultra Rare"
+      }
+    },
+    {
+      "code": "SV9a_056",
+      "name": "성스러운분말",
+      "kind": "trainer",
+      "decks": {
+        "alakazam": 1
+      },
+      "rules": {
+        "jp": "SV9a-056",
+        "name": "せいなるはい",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Item",
+        "energyType": null,
+        "effect": "自分のトラッシュからポケモンを5枚まで選び、相手に見せて、山札にもどして切る。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M4_073",
+      "name": "스페셜 레드카드",
+      "kind": "trainer",
+      "decks": {
+        "alakazam": 1
+      },
+      "rules": {
+        "jp": "M4-072",
+        "name": "スペシャルレッドカード",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "J",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Item",
+        "energyType": null,
+        "effect": "このカードは、相手のサイドの残り枚数が3枚以下のときにしか使えない。相手は相手自身の手札をすべてウラにして切り、山札の下にもどす。その後、相手は山札を3枚引く。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "SV9_092",
+      "name": "릴리에의 진주",
+      "kind": "trainer",
+      "decks": {
+        "alakazam": 3
+      },
+      "rules": {
+        "jp": "SV9-093",
+        "name": "リーリエのしんじゅ",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Tool",
+        "energyType": null,
+        "effect": "このカードをつけている「リーリエのポケモン」が、相手のポケモンからワザのダメージを受けてきぜつしたとき、とられるサイドは1枚少なくなる。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M2_079",
+      "name": "배틀 콜로세움",
+      "kind": "trainer",
+      "decks": {
+        "alakazam": 3
+      },
+      "rules": {
+        "jp": "M2-079",
+        "name": "バトルコロシアム",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Stadium",
+        "energyType": null,
+        "effect": "おたがいのベンチポケモン全員は、相手のワザや特性の効果で、ダメカンがのらない。［ワザのダメージは受ける。］ スタジアムは、自分の番に1枚、バトル場の横に出せる。別のスタジアムが場に出たなら、このカードをトラッシュする。同じ名前のスタジアムは場に出せない。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M3_079",
+      "name": "텔레패스 초 에너지",
+      "kind": "energy",
+      "decks": {
+        "alakazam": 4
+      },
+      "rules": {
+        "jp": "M3-079",
+        "name": "テレパス超エネルギー",
+        "category": "Energy",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": null,
+        "energyType": "Special",
+        "effect": "このカードは、ポケモンについているかぎり、エネルギー1個ぶんとしてはたらく。このカードを手札からポケモンにつけたとき、自分の山札からタイプのたねポケモンを2枚まで選び、ベンチに出す。そして山札を切る。",
+        "rarity": "Rare"
+      }
+    },
+    {
+      "code": "SV7a_064",
+      "name": "리치 에너지",
+      "kind": "energy",
+      "decks": {
+        "alakazam": 1
+      },
+      "rules": {
+        "jp": "SV7a-064",
+        "name": "リッチエネルギー",
+        "category": "Energy",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "H",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": null,
+        "energyType": "Special",
+        "effect": "このカードは、ポケモンについているかぎり、エネルギー1個ぶんとしてはたらく。\n\nこのカードを手札からポケモンにつけたとき、自分の山札を4枚引く。",
+        "rarity": "None"
+      }
+    },
+    {
+      "code": "SV5M_046",
+      "name": "메탕",
+      "kind": "pokemon",
+      "decks": {
+        "lucario": 4
+      },
+      "rules": {
+        "jp": "SV5M-046",
+        "name": "ダンバル",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "hp": 70,
+        "types": [
+          "Metal"
+        ],
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "H",
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal"
+            ],
+            "name": "ツメをたてる",
+            "damage": 10,
+            "effect": null
+          },
+          {
+            "cost": [
+              "Metal",
+              "Colorless",
+              "Colorless"
+            ],
+            "name": "アイアンタックル",
+            "damage": 50,
+            "effect": "このポケモンにも10ダメージ。"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "x2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Grass",
+            "value": "-30"
+          }
+        ],
+        "retreat": 1,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Common"
+      }
+    },
+    {
+      "code": "SV5M_047",
+      "name": "메탕구",
+      "kind": "pokemon",
+      "decks": {
+        "lucario": 4
+      },
+      "rules": {
+        "jp": "SV5M-047",
+        "name": "メタング",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "hp": 100,
+        "types": [
+          "Metal"
+        ],
+        "evolveFrom": "ダンバル",
+        "suffix": null,
+        "regulationMark": "H",
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "メタルメーカー",
+            "effect": "自分の番に1回使える。自分の山札を上から4枚見て、その中から「基本[M]エネルギー」を好きなだけ選び、自分のポケモンに好きなようにつける。残りのカードはすべてウラにして切り、山札の下にもどす。"
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Metal",
+              "Colorless",
+              "Colorless"
+            ],
+            "name": "ビーム",
+            "damage": 60,
+            "effect": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "x2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Grass",
+            "value": "-30"
+          }
+        ],
+        "retreat": 2,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Common"
+      }
+    },
+    {
+      "code": "M4_059",
+      "name": "메타그로스",
+      "kind": "pokemon",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "M4-059",
+        "name": "メタグロス",
+        "category": "Pokemon",
+        "stage": "Stage2",
+        "hp": 180,
+        "types": [
+          "Metal"
+        ],
+        "evolveFrom": "メタング",
+        "suffix": null,
+        "regulationMark": "J",
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal"
+            ],
+            "name": "はねかえす",
+            "damage": 60,
+            "effect": "相手のバトルポケモンをベンチポケモンと入れ替える。［バトル場に出すポケモンは相手が選ぶ。］"
+          },
+          {
+            "cost": [
+              "Metal",
+              "Metal",
+              "Metal",
+              "Colorless"
+            ],
+            "name": "メタリックハンマー",
+            "damage": "150+",
+            "effect": "のぞむなら、このポケモンについている[M]エネルギーを3個トラッシュし、150ダメージ追加。"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "x2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Grass",
+            "value": "-30"
+          }
+        ],
+        "retreat": 3,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "SVM_064",
+      "name": "리오르",
+      "kind": "pokemon",
+      "decks": {
+        "lucario": 3
+      },
+      "rules": null
+    },
+    {
+      "code": "M7_057",
+      "name": "메가루카리오Z ex",
+      "kind": "pokemon",
+      "decks": {
+        "lucario": 3
+      },
+      "rules": null
+    },
+    {
+      "code": "M5_044",
+      "name": "두더류",
+      "kind": "pokemon",
+      "decks": {
+        "lucario": 2
+      },
+      "rules": {
+        "jp": "M5-044",
+        "name": "モグリュー",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "hp": 70,
+        "types": [
+          "Fighting"
+        ],
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "J",
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "name": "なかまをよぶ",
+            "damage": null,
+            "effect": "自分の山札からたねポケモンを2枚まで選び、ベンチに出す。そして山札を切る。"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "name": "ツメをたてる",
+            "damage": 50,
+            "effect": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat": 2,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Common"
+      }
+    },
+    {
+      "code": "M5_063",
+      "name": "메가몰드류 ex",
+      "kind": "pokemon",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "M5-063",
+        "name": "メガドリュウズex",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "hp": 340,
+        "types": [
+          "Metal"
+        ],
+        "evolveFrom": "モグリュー",
+        "suffix": "EX",
+        "regulationMark": "J",
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal",
+              "Metal"
+            ],
+            "name": "ほりくずす",
+            "damage": 90,
+            "effect": "相手の山札を上から2枚トラッシュする。"
+          },
+          {
+            "cost": [
+              "Metal",
+              "Metal",
+              "Metal"
+            ],
+            "name": "マキシマムドリル",
+            "damage": "200+",
+            "effect": "このワザを使うためのエネルギーより、2個多くエネルギーがついているなら、130ダメージ追加。"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Grass",
+            "value": "-30"
+          }
+        ],
+        "retreat": 4,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Double rare"
+      }
+    },
+    {
+      "code": "SV8_032",
+      "name": "파오젠",
+      "kind": "pokemon",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "SV8-032",
+        "name": "パオジアン",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "hp": 120,
+        "types": [
+          "Water"
+        ],
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "H",
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "ゆきにしずめる",
+            "effect": "自分の番に、このカードを手札からベンチに出したとき、1回使える。場に出ているスタジアムをトラッシュする。"
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Water",
+              "Colorless"
+            ],
+            "name": "アイシクルループ",
+            "damage": 120,
+            "effect": "このポケモンについているエネルギーを1個選び、手札にもどす。"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "x2"
+          }
+        ],
+        "resistances": [],
+        "retreat": 1,
+        "trainerType": null,
+        "energyType": null,
+        "effect": null,
+        "rarity": "Rare"
+      }
+    },
+    {
+      "code": "SV9a_063",
+      "name": "저지맨",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 2
+      },
+      "rules": {
+        "jp": "SV9a-062",
+        "name": "ジャッジマン",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "G",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Supporter",
+        "energyType": null,
+        "effect": "おたがいのプレイヤーは、それぞれ手札をすべて山札にもどして切る。その後、それぞれ山札を4枚引く。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "SV9_096",
+      "name": "웅의 스카우트",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "SV9-096",
+        "name": "タケシのスカウト",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Supporter",
+        "energyType": null,
+        "effect": "自分の山札からたねポケモンを2枚まで、または進化ポケモンを1枚選び、相手に見せて、手札に加える。そして山札を切る。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "SV10_091",
+      "name": "로켓단의 람다",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "SV10-094",
+        "name": "ロケット団のラムダ",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Supporter",
+        "energyType": null,
+        "effect": "自分の山札からトレーナーズを1枚選び、相手に見せて、手札に加える。そして山札を切る。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M4_078",
+      "name": "지프",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "M4-076",
+        "name": "ジプソ",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "J",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Supporter",
+        "energyType": null,
+        "effect": "自分のトラッシュから「基本[M]エネルギー」を2枚まで選び、自分の[M]ポケモン1匹につける。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M1S_059",
+      "name": "민진의 헤아림",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "M1S-060",
+        "name": "ミツルの思いやり",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Supporter",
+        "energyType": null,
+        "effect": "自分の「メガシンカex」1匹のHPを、すべて回復する。その後、回復したポケモンについているエネルギーを、すべて手札にもどす。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M1L_061",
+      "name": "릴리에의 결심",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "M1L-062",
+        "name": "リーリエの決心",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Supporter",
+        "energyType": null,
+        "effect": "自分の手札をすべて山札にもどして切る。その後、山札を6枚引く。自分のサイドの残り枚数が6枚なら、引く枚数は8枚になる。 サポートは、自分の番に1枚しか使えない。",
+        "rarity": "Uncommon"
+      }
+    },
+    {
+      "code": "M7_077",
+      "name": "코르니의 진심",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": null
+    },
+    {
+      "code": "M4_107",
+      "name": "툴스크래퍼",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "M4-107",
+        "name": "ツールスクラッパー",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "I",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Item",
+        "energyType": null,
+        "effect": "おたがいの場のポケモンについている「ポケモンのどうぐ」を2枚まで選び、トラッシュする。",
+        "rarity": "Ultra Rare"
+      }
+    },
+    {
+      "code": "SV5M_066",
+      "name": "히어로 망토",
+      "kind": "trainer",
+      "decks": {
+        "lucario": 1
+      },
+      "rules": {
+        "jp": "SV5M-064",
+        "name": "ヒーローマント",
+        "category": "Trainer",
+        "stage": null,
+        "hp": null,
+        "types": null,
+        "evolveFrom": null,
+        "suffix": null,
+        "regulationMark": "H",
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": null,
+        "resistances": null,
+        "retreat": null,
+        "trainerType": "Tool",
+        "energyType": null,
+        "effect": "このカードをつけているポケモンの最大HPは「＋100」される。",
+        "rarity": "ACE SPEC Rare"
       }
     }
   ]

@@ -47,9 +47,9 @@ HP180 Psychic 진화전:- 약점:[{"type":"Darkness","value":"×2"}] 저항:[{"t
   [기술] ゲノムハック (ColorlessColorlessColorless) : 相手のバトルポケモンが持っているワザを1つ選び、このワザとして使う。
 ## SV1S_069 네스트볼 [Trainer/Item] jp=SV1S-070 (flareon×4,charizard×4,gholdengo×3,gardevoir×2,pachirisu×4)
   [효과] 自分の山札からたねポケモンを1枚選び、ベンチに出す。そして山札を切る。
-## MC_673 하이퍼볼 [Trainer/Item] jp=MC-651 (flareon×3,charizard×1,dragapult×4,gardevoir×4,pachirisu×4)
+## MC_673 하이퍼볼 [Trainer/Item] jp=MC-651 (flareon×3,charizard×1,dragapult×4,gardevoir×4,pachirisu×4,lucario×4)
   [효과] このカードは、自分の手札を2枚トラッシュしなければ使えない。自分の山札からポケモンを1枚選び、相手に見せてから、手札に加える。そして山札を切る。
-## M1S_083 절친 포핀 [Trainer/Item] jp=M1S-081 (flareon×2,charizard×4,gholdengo×1,dragapult×4)
+## M1S_083 절친 포핀 [Trainer/Item] jp=M1S-081 (flareon×2,charizard×4,gholdengo×1,dragapult×4,alakazam×4,lucario×4)
   [효과] 自分の山札から、HPが「70」以下のたねポケモンを2枚まで選び、ベンチに出す。そして山札を切る。
 ## SV8a_147 테라스탈오브 [Trainer/Item] jp=SV8a-145 (flareon×1)
   [효과] 自分の山札から「テラスタル」のポケモンを1枚選び、相手に見せて、手札に加える。そして山札を切る。
@@ -70,7 +70,7 @@ HP180 Psychic 진화전:- 약점:[{"type":"Darkness","value":"×2"}] 저항:[{"t
   [효과] このカードをつけているポケモンは、にげるためのエネルギーが2個ぶん少なくなる。
 ## SV8a_179 하솔 [Trainer/Supporter] jp=SV8a-163 (flareon×3)
   [효과] 自分の山札から、それぞれちがうタイプの基本エネルギーを2枚まで選び、相手に見せて、どちらか1枚を手札に加え、残りのエネルギーを自分のポケモンにつける。そして山札を切る。
-## MC_709 보스의 지령 [Trainer/Supporter] jp=MC-724 (flareon×2,charizard×2,gholdengo×3,dragapult×2,pachirisu×4)
+## MC_709 보스의 지령 [Trainer/Supporter] jp=MC-724 (flareon×2,charizard×2,gholdengo×3,dragapult×2,pachirisu×4,alakazam×2,lucario×3)
   [효과] 相手のベンチポケモンを1匹選び、バトルポケモンと入れ替える。
 ## SV2D_068 모야모 [Trainer/Supporter] jp=SV2D-069 (flareon×1,charizard×2,dragapult×4,gardevoir×4,giratina×2)
   [효과] おたがいのプレイヤーは、それぞれ自分の手札をすべてウラにして切り、山札の下にもどす。その後、それぞれ自分のサイドの残り枚数ぶん、山札を引く。
@@ -80,7 +80,7 @@ HP180 Psychic 진화전:- 약점:[{"type":"Darkness","value":"×2"}] 저항:[{"t
   [효과] 自分の場のポケモンを1匹選び、手札にもどす。（ポケモン以外のカードは、すべてトラッシュする。）
 ## SV6_097 카지 [Trainer/Supporter] jp=SV6-096 (flareon×1)
   [효과] このカードは、2つの効果から1つを選んで使う。◆自分のバトルポケモンをベンチポケモンと入れ替える。◆この番、自分のポケモンが使うワザの、相手のバトル場の「ポケモンex・V」へのダメージは「+30」される。
-## M2a_221 태권왕의 수련 [Trainer/Supporter] jp=M2a-220 (flareon×1)
+## M2a_221 태권왕의 수련 [Trainer/Supporter] jp=M2a-220 (flareon×1,lucario×1)
   [효과] この番、自分のポケモンが使うワザの、相手のバトル場の「ポケモンex」へのダメージは「+40」される。
 ## SV8a_166 브라이어 [Trainer/Supporter] jp=SV8a-176 (flareon×1,charizard×1)
   [효과] このカードは、相手のサイドの残り枚数が2枚のときにしか使えない。
@@ -147,7 +147,7 @@ HP230 Colorless 진화전:- 약점:[{"type":"Fighting","value":"×2"}] 저항:nu
 HP70 Psychic 진화전:- 약점:[{"type":"Metal","value":"×2"}] 저항:null 후퇴:1
   [특성] いたずらロック: このポケモンがバトル場にいるかぎり、おたがいの場のたねポケモンの特性（「いたずらロック」をのぞく）は、すべてなくなる。
   [기술] ねらいおとす (Colorless) 10: ダメージを与える前に、相手のバトルポケモンについている「ポケモンのどうぐ」をトラッシュする。
-## MC_656 이상한사탕 [Trainer/Item] jp=MC-655 (charizard×4,dragapult×1,gardevoir×3)
+## MC_656 이상한사탕 [Trainer/Item] jp=MC-655 (charizard×4,dragapult×1,gardevoir×3,alakazam×2)
   [효과] 自分のたねポケモン1匹から進化する1進化の上の2進化ポケモンを、手札から1枚選び、そのたねポケモンにのせて進化させる。[最初の自分の番と、この番出したばかりのたねポケモンには使えない。]
 ## SV2P_066 대단한낚싯대 [Trainer/Item] jp=SV2P-066 (charizard×1,gardevoir×1,giratina×2)
   [효과] 自分のトラッシュからポケモンと基本エネルギーを合計3枚まで選び、相手に見せて、山札にもどして切る。
@@ -178,7 +178,7 @@ HP110 Fighting 진화전:- 약점:[{"type":"Grass","value":"x2"}] 저항:[] 후�
 HP210 Darkness 진화전:- 약점:[{"type":"Fighting","value":"×2"}] 저항:null 후퇴:1
   [특성] さかてにとる: 前の相手の番に、自分のポケモンがきぜつしていたなら、自分の番に1回使える。自分の山札を3枚引く。この番、すでに別の「さかてにとる」を使っていたなら、この特性は使えない。
   [기술] クルーエルアロー (ColorlessColorlessColorless) : 相手のポケモン1匹に、100ダメージ。［ベンチは弱点・抵抗力を計算しない。］
-## SV11B_069 게노세크트 ex [Pokemon/Basic/EX] jp=SV11B-069 (gholdengo×1)
+## SV11B_069 게노세크트 ex [Pokemon/Basic/EX] jp=SV11B-069 (gholdengo×1,lucario×3)
 HP220 Metal 진화전:- 약점:[{"type":"Fire","value":"x2"}] 저항:[{"type":"Grass","value":"-30"}] 후퇴:2
   [특성] メタルシグナル: 自分の番に1回使える。自分の山札からタイプの進化ポケモンを2枚まで選び、相手に見せて、手札に加える。そして山札を切る。
   [기술] プロテクトチャージ (MetalMetalColorless) 150: 次の相手の番、このポケモンが受けるワザのダメージは「-30」される。
@@ -206,7 +206,7 @@ HP110 Psychic 진화전:- 약점:[{"type":"Darkness","value":"×2"}] 저항:[{"t
   [효과] 自分のトラッシュからポケモン（「ルールを持つポケモン」をのぞく）と基本エネルギーを合計3枚まで選び、相手に見せて、手札に加える。
 ## SV1a_071 보울마을 [Trainer/Stadium] jp=SV1a-070 (gholdengo×2,gardevoir×2)
   [효과] おたがいのプレイヤーは、自分の番ごとに1回、自分の山札からたねポケモン（「ルールを持つポケモン」をのぞく）を1枚選び、ベンチに出してよい。そして山札を切る。
-## SV4M_095 기본 강철 에너지 [energy] (gholdengo×3,pachirisu×4) — 데이터 없음
+## SV4M_095 기본 강철 에너지 [energy] (gholdengo×3,pachirisu×4,lucario×15) — 데이터 없음
 ## SV1S_108 기본 격투 에너지 [energy] (gholdengo×7,umbreon×3) — 데이터 없음
 ## SV4K_095 기본 악 에너지 [energy] (gholdengo×1,gardevoir×3) — 데이터 없음
 ## SV8a_118 드라꼰 [Pokemon/Basic] jp=SV8a-118 (dragapult×4)
@@ -250,9 +250,9 @@ HP210 Psychic 진화전:- 약점:[{"type":"Darkness","value":"×2"}] 저항:[{"t
   [기술] むげんのやいば (PsychicPsychicColorless) 200: 次の自分の番、このポケモンはワザが使えない。
 ## MC_706 릴리에의 결심 [Trainer/Supporter] jp=MC-729 (dragapult×4,gardevoir×4)
   [효과] 自分の手札をすべて山札にもどして切る。その後、山札を6枚引く。自分のサイドの残り枚数が6枚なら、引く枚数は8枚になる。
-## SV11W_085 투희 [Trainer/Supporter] jp=SV11W-085 (dragapult×2)
+## SV11W_085 투희 [Trainer/Supporter] jp=SV11W-085 (dragapult×2,alakazam×4)
   [효과] 自分の山札から進化ポケモンとエネルギーを1枚ずつ選び、相手に見せて、手札に加える。そして山札を切る。 サポートは、自分の番に1枚しか使えない。
-## SV2a_210 기본 초 에너지 [energy] (dragapult×2,gardevoir×8) — 데이터 없음
+## SV2a_210 기본 초 에너지 [energy] (dragapult×2,gardevoir×8,alakazam×2) — 데이터 없음
 ## SV5K_071 네오 어퍼 에너지 [Energy/Special] jp=SV5K-071 (dragapult×1)
   [효과] このカードは、ポケモンについているかぎり、[C]エネルギー1個ぶんとしてはたらく。2進化ポケモンについているなら、すべてのタイプのエネルギー2個ぶんとしてはたらく。
 ## SV4a_188 루미너스 에너지 [Energy/Special] jp=SV4a-190 (dragapult×3)
@@ -290,11 +290,11 @@ HP270 Psychic 진화전:- 약점:[{"type":"Metal","value":"x2"}] 저항:[] 후�
 HP180 Psychic 진화전:- 약점:[{"type":"Darkness","value":"x2"}] 저항:[{"type":"Fighting","value":"-30"}] 후퇴:0
   [특성] リスタート: 自分の番に1回使える。自分の手札が3枚になるように、山札を引く。
   [기술] ゲノムハック (ColorlessColorlessColorless) : 相手のバトルポケモンが持っているワザを1つ選び、このワザとして使う。
-## SV9_033 릴리에의 삐삐 ex [Pokemon/Basic/EX] jp=SV9-033 (gardevoir×1)
+## SV9_033 릴리에의 삐삐 ex [Pokemon/Basic/EX] jp=SV9-033 (gardevoir×1,alakazam×2)
 HP190 Psychic 진화전:- 약점:[{"type":"Metal","value":"×2"}] 저항:null 후퇴:1
   [특성] フェアリーゾーン: このポケモンがいるかぎり、相手の場のポケモン全員の弱点は、すべてタイプになる。［弱点は「×2」で計算する。］
   [기술] フルムーンロンド (PsychicColorless) 20+: おたがいのベンチポケモンの数×20ダメージ追加。
-## SV6a_038 기로치 ex [Pokemon/Basic/EX] jp=SV6a-038 (gardevoir×1)
+## SV6a_038 기로치 ex [Pokemon/Basic/EX] jp=SV6a-038 (gardevoir×1,alakazam×1)
 HP210 Darkness 진화전:- 약점:[{"type":"Fighting","value":"x2"}] 저항:[] 후퇴:1
   [특성] さかてにとる: 前の相手の番に、自分のポケモンがきぜつしていたなら、自分の番に1回使える。自分の山札を3枚引く。この番、すでに別の「さかてにとる」を使っていたなら、この特性は使えない。
   [기술] クルーエルアロー (ColorlessColorlessColorless) : 相手のポケモン1匹に、100ダメージ。［ベンチは弱点・抵抗力を計算しない。］
@@ -347,7 +347,7 @@ HP180 Psychic 진화전:- 약점:[{"type":"Darkness","value":"x2"}] 저항:[{"ty
 HP270 Metal 진화전:- 약점:[{"type":"Fire","value":"x2"}] 저항:[{"type":"Grass","value":"-30"}] 후퇴:2
   [기술] がっつく (MetalMetal) 80x: 自分がすでにとったサイドの枚数×80ダメージ。
   [기술] ビッグバイト (MetalMetalColorless) 260: 相手のバトルポケモンにダメカンがのっているなら、このワザのダメージは「30」になる。
-## SV6a_040 게노세크트 [Pokemon/Basic] jp=SV6a-040 (pachirisu×1)
+## SV6a_040 게노세크트 [Pokemon/Basic] jp=SV6a-040 (pachirisu×1,alakazam×1)
 HP110 Metal 진화전:- 약점:[{"type":"Fire","value":"x2"}] 저항:[{"type":"Grass","value":"-30"}] 후퇴:1
   [특성] エースキャンセラー: このポケモンに「ポケモンのどうぐ」がついているなら、相手は手札から「ACE SPEC」のカードを出して使えない。
   [기술] マグネブラスト (MetalColorlessColorless) 100: 
@@ -487,3 +487,97 @@ HP140 Psychic 진화전:キルリア 약점:[{"type":"Metal","value":"x2"}] 저�
   [효과] おたがいのプレイヤーがベンチに出せるポケモンの数は、4匹になる。［ベンチの数を変更する効果は、少ない数が優先される。］（このカードが場に出たとき、ベンチが5匹以上いるプレイヤーは、4匹になるまでトラッシュする。トラッシュするのは、このカードの持ち主から。）
 ## S12a_166 신오신전 [Trainer/Stadium] jp=S12a-169 (gardevoir23×1)
   [효과] おたがいの場のポケモンについている特殊エネルギーの効果はすべてなくなり、[C]エネルギー1個ぶんとしてはたらく。
+## M1S_036 캐이시 [Pokemon/Basic] jp=M1S-036 (alakazam×3)
+HP50 Psychic 진화전:- 약점:[{"type":"Darkness","value":"×2"}] 저항:[{"type":"Fighting","value":"-30"}] 후퇴:1
+  [기술] テレポートアタック (Psychic) 10: このポケモンをベンチポケモンと入れ替える。
+## SV6_047 캐이시 [Pokemon/Basic] jp=SV6-047 (alakazam×1)
+HP40 Psychic 진화전:- 약점:[{"type":"Darkness","value":"x2"}] 저항:[{"type":"Fighting","value":"-30"}] 후퇴:1
+  [특성] テレポーター: このポケモンがバトル場にいるなら、自分の番に1回使える。このポケモンと、ついているすべてのカードを、自分の山札にもどして切る。
+  [기술] ビーム (Psychic) 10: 
+## M1S_037 윤겔라 [Pokemon/Stage1] jp=M1S-037 (alakazam×4)
+HP80 Psychic 진화전:ケーシィ 약점:[{"type":"Darkness","value":"×2"}] 저항:[{"type":"Fighting","value":"-30"}] 후퇴:1
+  [특성] サイコドロー: 自分の番に、このカードを手札から出して進化させたとき、1回使える。自分の山札を2枚引く。
+  [기술] ちょうねんりき (Psychic) 30: 
+## M1S_038 후딘 [Pokemon/Stage2] jp=M1S-038 (alakazam×3)
+HP140 Psychic 진화전:ユンゲラー 약점:[{"type":"Darkness","value":"×2"}] 저항:[{"type":"Fighting","value":"-30"}] 후퇴:1
+  [특성] サイコドロー: 自分の番に、このカードを手札から出して進化させたとき、1回使える。自分の山札を3枚引く。
+  [기술] ハンドパワー (Psychic) : 自分の手札の枚数×2個ぶんのダメカンを、相手のバトルポケモンにのせる。
+## SV9_078 노고치 [Pokemon/Basic] jp=SV9-078 (alakazam×3)
+HP70 Colorless 진화전:- 약점:[{"type":"Fighting","value":"×2"}] 저항:null 후퇴:1
+  [기술] いれかわる (Colorless) : このポケモンをベンチポケモンと入れ替える。
+  [기술] ぶつかる (ColorlessColorless) 20: 
+## SV5K_057 노고고치 [Pokemon/Stage1] jp=SV5K-057 (alakazam×2)
+HP140 Colorless 진화전:ノコッチ 약점:[{"type":"Fighting","value":"x2"}] 저항:[] 후퇴:3
+  [특성] にげあしドロー: 自分の番に1回使える。自分の山札を3枚引く。その後、このポケモンと、ついているすべてのカードを、山札にもどして切る。
+  [기술] ランドクラッシュ (ColorlessColorlessColorless) 90: 
+## SV9_079 노고고치 ex [Pokemon/Stage1/ex] jp=SV9-079 (alakazam×1)
+HP270 Colorless 진화전:ノコッチ 약점:[{"type":"Fighting","value":"×2"}] 저항:null 후퇴:3
+  [기술] ぎゃっきょうテール (Colorless) 60×: 相手の場の「ポケモンex」の数×60ダメージ。
+  [기술] ドリルブレイク (ColorlessColorlessColorless) 150: このワザのダメージは、相手のバトルポケモンにかかっている効果を計算しない。
+## SV9a_006 쉐이미 [Pokemon/Basic] jp=SV9a-006 (alakazam×1)
+HP80 Grass 진화전:- 약점:[{"type":"Fire","value":"×2"}] 저항:null 후퇴:1
+  [특성] はなのカーテン: このポケモンがいるかぎり、自分のベンチポケモン（「ルールを持つポケモン」をのぞく）全員は、相手のワザのダメージを受けない。
+  [기술] けとばす (ColorlessColorless) 30: 
+## M2_115 빛나 [Trainer/Supporter] jp=M2-115 (alakazam×4)
+  [효과] 自分の山札から「たねポケモン」「1進化ポケモン」「2進化ポケモン」を1枚ずつ選び、相手に見せて、手札に加える。そして山札を切る。 サポートは、自分の番に1枚しか使えない。
+## M6a_102 포켓패드 [Trainer/Item] jp=M6a-102 (alakazam×4,lucario×1)
+  [효과] 自分の山札からポケモン（「ルールを持つポケモン」をのぞく）を1枚選び、相手に見せて、手札に加える。そして山札を切る。
+## M3_103 원더패치 [Trainer/Item] jp=M3-104 (alakazam×3)
+  [효과] 自分のトラッシュから「基本エネルギー」を1枚選び、ベンチのポケモンにつける。
+## SV9a_056 성스러운분말 [Trainer/Item] jp=SV9a-056 (alakazam×1)
+  [효과] 自分のトラッシュからポケモンを5枚まで選び、相手に見せて、山札にもどして切る。
+## M4_073 스페셜 레드카드 [Trainer/Item] jp=M4-072 (alakazam×1)
+  [효과] このカードは、相手のサイドの残り枚数が3枚以下のときにしか使えない。相手は相手自身の手札をすべてウラにして切り、山札の下にもどす。その後、相手は山札を3枚引く。
+## SV9_092 릴리에의 진주 [Trainer/Tool] jp=SV9-093 (alakazam×3)
+  [효과] このカードをつけている「リーリエのポケモン」が、相手のポケモンからワザのダメージを受けてきぜつしたとき、とられるサイドは1枚少なくなる。
+## M2_079 배틀 콜로세움 [Trainer/Stadium] jp=M2-079 (alakazam×3)
+  [효과] おたがいのベンチポケモン全員は、相手のワザや特性の効果で、ダメカンがのらない。［ワザのダメージは受ける。］ スタジアムは、自分の番に1枚、バトル場の横に出せる。別のスタジアムが場に出たなら、このカードをトラッシュする。同じ名前のスタジアムは場に出せない。
+## M3_079 텔레패스 초 에너지 [Energy/Special] jp=M3-079 (alakazam×4)
+  [효과] このカードは、ポケモンについているかぎり、エネルギー1個ぶんとしてはたらく。このカードを手札からポケモンにつけたとき、自分の山札からタイプのたねポケモンを2枚まで選び、ベンチに出す。そして山札を切る。
+## SV7a_064 리치 에너지 [Energy/Special] jp=SV7a-064 (alakazam×1)
+  [효과] このカードは、ポケモンについているかぎり、エネルギー1個ぶんとしてはたらく。
+
+このカードを手札からポケモンにつけたとき、自分の山札を4枚引く。
+## SV5M_046 메탕 [Pokemon/Basic] jp=SV5M-046 (lucario×4)
+HP70 Metal 진화전:- 약점:[{"type":"Fire","value":"x2"}] 저항:[{"type":"Grass","value":"-30"}] 후퇴:1
+  [기술] ツメをたてる (Metal) 10: 
+  [기술] アイアンタックル (MetalColorlessColorless) 50: このポケモンにも10ダメージ。
+## SV5M_047 메탕구 [Pokemon/Stage1] jp=SV5M-047 (lucario×4)
+HP100 Metal 진화전:ダンバル 약점:[{"type":"Fire","value":"x2"}] 저항:[{"type":"Grass","value":"-30"}] 후퇴:2
+  [특성] メタルメーカー: 自分の番に1回使える。自分の山札を上から4枚見て、その中から「基本[M]エネルギー」を好きなだけ選び、自分のポケモンに好きなようにつける。残りのカードはすべてウラにして切り、山札の下にもどす。
+  [기술] ビーム (MetalColorlessColorless) 60: 
+## M4_059 메타그로스 [Pokemon/Stage2] jp=M4-059 (lucario×1)
+HP180 Metal 진화전:メタング 약점:[{"type":"Fire","value":"x2"}] 저항:[{"type":"Grass","value":"-30"}] 후퇴:3
+  [기술] はねかえす (Metal) 60: 相手のバトルポケモンをベンチポケモンと入れ替える。［バトル場に出すポケモンは相手が選ぶ。］
+  [기술] メタリックハンマー (MetalMetalMetalColorless) 150+: のぞむなら、このポケモンについている[M]エネルギーを3個トラッシュし、150ダメージ追加。
+## SVM_064 리오르 [pokemon] (lucario×3) — 데이터 없음
+## M7_057 메가루카리오Z ex [pokemon] (lucario×3) — 데이터 없음
+## M5_044 두더류 [Pokemon/Basic] jp=M5-044 (lucario×2)
+HP70 Fighting 진화전:- 약점:[{"type":"Grass","value":"×2"}] 저항:[] 후퇴:2
+  [기술] なかまをよぶ (Colorless) : 自分の山札からたねポケモンを2枚まで選び、ベンチに出す。そして山札を切る。
+  [기술] ツメをたてる (ColorlessColorlessColorless) 50: 
+## M5_063 메가몰드류 ex [Pokemon/Stage1/EX] jp=M5-063 (lucario×1)
+HP340 Metal 진화전:モグリュー 약점:[{"type":"Fire","value":"×2"}] 저항:[{"type":"Grass","value":"-30"}] 후퇴:4
+  [기술] ほりくずす (MetalMetal) 90: 相手の山札を上から2枚トラッシュする。
+  [기술] マキシマムドリル (MetalMetalMetal) 200+: このワザを使うためのエネルギーより、2個多くエネルギーがついているなら、130ダメージ追加。
+## SV8_032 파오젠 [Pokemon/Basic] jp=SV8-032 (lucario×1)
+HP120 Water 진화전:- 약점:[{"type":"Metal","value":"x2"}] 저항:[] 후퇴:1
+  [특성] ゆきにしずめる: 自分の番に、このカードを手札からベンチに出したとき、1回使える。場に出ているスタジアムをトラッシュする。
+  [기술] アイシクルループ (WaterWaterColorless) 120: このポケモンについているエネルギーを1個選び、手札にもどす。
+## SV9a_063 저지맨 [Trainer/Supporter] jp=SV9a-062 (lucario×2)
+  [효과] おたがいのプレイヤーは、それぞれ手札をすべて山札にもどして切る。その後、それぞれ山札を4枚引く。
+## SV9_096 웅의 스카우트 [Trainer/Supporter] jp=SV9-096 (lucario×1)
+  [효과] 自分の山札からたねポケモンを2枚まで、または進化ポケモンを1枚選び、相手に見せて、手札に加える。そして山札を切る。
+## SV10_091 로켓단의 람다 [Trainer/Supporter] jp=SV10-094 (lucario×1)
+  [효과] 自分の山札からトレーナーズを1枚選び、相手に見せて、手札に加える。そして山札を切る。
+## M4_078 지프 [Trainer/Supporter] jp=M4-076 (lucario×1)
+  [효과] 自分のトラッシュから「基本[M]エネルギー」を2枚まで選び、自分の[M]ポケモン1匹につける。
+## M1S_059 민진의 헤아림 [Trainer/Supporter] jp=M1S-060 (lucario×1)
+  [효과] 自分の「メガシンカex」1匹のHPを、すべて回復する。その後、回復したポケモンについているエネルギーを、すべて手札にもどす。
+## M1L_061 릴리에의 결심 [Trainer/Supporter] jp=M1L-062 (lucario×1)
+  [효과] 自分の手札をすべて山札にもどして切る。その後、山札を6枚引く。自分のサイドの残り枚数が6枚なら、引く枚数は8枚になる。 サポートは、自分の番に1枚しか使えない。
+## M7_077 코르니의 진심 [trainer] (lucario×1) — 데이터 없음
+## M4_107 툴스크래퍼 [Trainer/Item] jp=M4-107 (lucario×1)
+  [효과] おたがいの場のポケモンについている「ポケモンのどうぐ」を2枚まで選び、トラッシュする。
+## SV5M_066 히어로 망토 [Trainer/Tool] jp=SV5M-064 (lucario×1)
+  [효과] このカードをつけているポケモンの最大HPは「＋100」される。

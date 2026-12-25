@@ -447,6 +447,8 @@ static func maxHp(ctx: Dictionary, slot: Dictionary) -> int:
 		hp += 50
 	if stadiumName(ctx) == "그래비티 마운틴" and p.stage == 2:
 		hp -= 30
+	if toolName(ctx, slot) == "히어로 망토":
+		hp += 100
 	return hp
 
 static func remainingHp(ctx: Dictionary, slot: Dictionary) -> int:
@@ -484,7 +486,8 @@ static func provided(ctx: Dictionary, slot: Dictionary) -> Array:
 			out.append("C")
 			continue
 		match d.name:
-			"제트 에너지", "캡쳐 에너지": out.append("C")
+			"제트 에너지", "캡쳐 에너지", "리치 에너지": out.append("C")
+			"텔레패스 초 에너지": out.append("P")
 			"일격 에너지": out.append("FD")
 			"루미너스 에너지": out.append("C" if specials.size() > 1 else "*")
 			"네오 어퍼 에너지":
@@ -584,7 +587,9 @@ static func dealAttackDamage(ctx: Dictionary, seat: int, atk: Dictionary, target
 		return 0
 	var on_opp_active := t_active and t_owner != seat
 	# 뮤 "벤치배리어"·마나피 "파도의 베일": 상대 기술로 벤치 포켓몬은 데미지를 받지 않는다
-	if not t_active and t_owner != seat and (fieldHasAbility(ctx, t_owner, "벤치배리어") or fieldHasAbility(ctx, t_owner, "파도의 베일")):
+	# 쉐이미 "꽃 커튼": 룰을 가진 포켓몬을 뺀 벤치 포켓몬만
+	if not t_active and t_owner != seat and (fieldHasAbility(ctx, t_owner, "벤치배리어") or fieldHasAbility(ctx, t_owner, "파도의 베일") \
+			or (td.rule == null and fieldHasAbility(ctx, t_owner, "はなのカーテン"))):
 		note(ctx, "%s: 벤치 포켓몬은 상대 기술의 데미지를 받지 않음" % slotName(ctx, target))
 		return 0
 	# 2) 공격하는 쪽 효과
@@ -594,6 +599,9 @@ static func dealAttackDamage(ctx: Dictionary, seat: int, atk: Dictionary, target
 			dmg += 30
 		if playerHasEffect(s, seat, "boostEx40") and t_rule:
 			dmg += 40
+		# 코르니의 진심: 메가진화 ex 의 기술, 상대가 가져간 사이드 1장당 +20
+		if playerHasEffect(s, seat, "korrina") and ad.rule == "mega":
+			dmg += 20 * prizesTaken(s, other(seat))
 		var tool = toolName(ctx, atk)
 		if tool == "오기머리띠" and prizesLeft(s, seat) > prizesLeft(s, other(seat)):
 			dmg += 30
@@ -649,11 +657,18 @@ static func dealAttackDamage(ctx: Dictionary, seat: int, atk: Dictionary, target
 	return dmg
 
 ## 데미지 카운터 올리기 (데미지가 아님: 약점·저항력·데미지 증감 무시)
-static func putCounters(ctx: Dictionary, target: Dictionary, n: int) -> void:
+static func putCounters(ctx: Dictionary, target: Dictionary, n: int, by: int = -1) -> void:
 	if n <= 0:
+		return
+	# 배틀 콜로세움: 상대의 기술·특성 효과로 벤치 포켓몬에 데미지 카운터가 올라가지 않는다 (by = 효과를 쓴 플레이어)
+	if by >= 0 and colosseumBlocks(ctx, target, by):
+		note(ctx, "%s: 배틀 콜로세움 — 벤치에 데미지 카운터가 올라가지 않음" % slotName(ctx, target))
 		return
 	target.damage += n * 10
 	emit(ctx, { "type": "damage", "player": ownerOfSlot(ctx.s, target), "sid": target.sid, "amount": n * 10, "counters": true })
+
+static func colosseumBlocks(ctx: Dictionary, target: Dictionary, by: int) -> bool:
+	return stadiumName(ctx) == "배틀 콜로세움" and ownerOfSlot(ctx.s, target) != by and not isActive(ctx.s, target)
 
 static func heal(ctx: Dictionary, target: Dictionary, amount: int) -> void:
 	var h := mini(amount, target.damage)

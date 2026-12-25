@@ -7,7 +7,7 @@ extends RefCounted
 
 const GUST := ["보스의 지령", "카운터 캐처", "프라임 캐처"]
 const SWITCH := ["포켓몬 교체", "교체카트", "동굴탈출로프"]
-const BOOST := ["태권왕의 수련", "카지", "브라이어", "오기머리띠"]
+const BOOST := ["태권왕의 수련", "카지", "브라이어", "오기머리띠", "코르니의 진심"]
 const HIT_ABILITIES := ["カースドボム", "アドレナブレイン"]
 
 var bc: Dictionary

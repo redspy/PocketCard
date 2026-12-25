@@ -101,6 +101,19 @@ static func why_unusable(v: Dictionary, seat: int, code: String) -> String:
 					return "트래쉬할 패도, 끌어낼 상대 벤치의 포켓몬 V 도 없습니다."
 				"모란":
 					return "패로 되돌릴 기본 포켓몬이 없습니다 (필드에 포켓몬이 2마리 이상 있어야 합니다)."
+				"스페셜 레드카드":
+					if opp_prizes > 3:
+						return "상대의 남은 사이드가 3장 이하일 때만 쓸 수 있습니다 (지금 %d장)." % opp_prizes
+				"원더패치":
+					return "트래쉬에 기본 초 에너지가 있고, 벤치에 초 타입 포켓몬이 있어야 합니다."
+				"성스러운분말":
+					return "트래쉬에 포켓몬이 없습니다."
+				"지프":
+					return "트래쉬에 기본 강철 에너지가 있고, 필드에 강철 타입 포켓몬이 있어야 합니다."
+				"민진의 헤아림":
+					return "데미지를 받은 메가진화 ex 가 없습니다."
+				"툴스크래퍼":
+					return "필드에 포켓몬의 도구가 없습니다."
 				"퀵볼", "로스트스위퍼":
 					return "패에 이 카드 말고 다른 카드가 1장 이상 있어야 합니다 (로스트스위퍼는 도구·스타디움도 필요)."
 			return "지금은 사용 조건이 맞지 않습니다 (카드 설명의 조건을 확인하세요)."
@@ -109,11 +122,11 @@ static func why_unusable(v: Dictionary, seat: int, code: String) -> String:
 ## 특성을 지금 못 쓰는 이유 (조건이 있는 특성만, 모르면 "") — 말풍선이 안 열리는 내 포켓몬을 눌렀을 때 안내
 static func ability_unusable(ability_name: String, is_active: bool) -> String:
 	match ability_name:
-		"이상한 꼬리":
+		"이상한 꼬리", "텔레포터", "파동 시커":
 			if not is_active:
-				return "특성 [이상한 꼬리]: 배틀 포켓몬일 때만 쓸 수 있습니다."
-		"플라잉엔트리", "루미너스사인", "래피드 버니어":
+				return "특성 [%s]: 배틀 포켓몬일 때만 쓸 수 있습니다." % ability_name
+		"플라잉엔트리", "루미너스사인", "래피드 버니어", "스노 싱크":
 			return "특성 [%s]: 버튼으로 쓰는 특성이 아닙니다. 자기 차례에 패에서 벤치로 낼 때 쓸지 물어봅니다 (덱에서 벤치로 나오면 못 씀)." % ability_name
-		"연옥 지배", "보석 찾기", "다크시그널":
+		"연옥 지배", "보석 찾기", "다크시그널", "사이코드로":
 			return "특성 [%s]: 버튼으로 쓰는 특성이 아닙니다. 자기 차례에 이 포켓몬으로 진화할 때 쓸지 물어봅니다." % ability_name
 	return ""

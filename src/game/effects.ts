@@ -5,7 +5,7 @@ import type { CardData, EType } from './cardData.ts';
 import {
   abilityActive, ask, clearSlot, dataOf, dealAttackDamage, drawN, drawOne, emit, energiesOf, findSlot, flip, hasTera, heal,
   inst, isActive, maxHp, moveCard, nameOf, note, other, ownerOfSlot, playerHasEffect, prizesLeft, prizesTaken, provided, putCounters,
-  remainingHp, setRot, shuffleDeck, slotData, slotName, slotsOf, stadiumName, switchActive, toolOf, topOf, lostCount,
+  remainingHp, setRot, colosseumBlocks, shuffleDeck, slotData, slotName, slotsOf, stadiumName, switchActive, toolOf, topOf, lostCount,
 } from './core.ts';
 import { shuffleInPlace } from './rng.ts';
 import type { Ctx } from './core.ts';
@@ -88,7 +88,7 @@ export function frameSource(ctx: Ctx, fr: Frame): string | null {
   if (fr.kind === 'trigger') {
     // 조건이 되면 발동하는 특성 (진화했을 때 등)
     const found = findSlot(ctx.s, String(fr.data.sid ?? ''));
-    const name = { infernalReign: '연옥 지배', jewelSeeker: '보석 찾기', flyingEntry: '플라잉엔트리', rapidVernier: '래피드 버니어', darkSignal: '다크시그널', luminousSign: '루미너스사인' }[String(fr.data.effect)] ?? '';
+    const name = { infernalReign: '연옥 지배', jewelSeeker: '보석 찾기', flyingEntry: '플라잉엔트리', rapidVernier: '래피드 버니어', darkSignal: '다크시그널', luminousSign: '루미너스사인', psychicDraw: '사이코드로', snowSink: '스노 싱크' }[String(fr.data.effect)] ?? '';
     return `${found ? slotName(ctx, found.slot) : '포켓몬'}의 특성${name ? ` [${name}]` : ''} (조건이 되어 발동)`;
   }
   if (fr.kind === 'abilityRun' || fr.kind === 'attack' || fr.kind === 'attackEffect') {
@@ -425,11 +425,111 @@ export const TRAINERS: Record<string, TrainerDef> = {
   '미모사': { run: (c, f) => then(c, f, [search('discard', POKEMON, 5, 'deck', { min: 1, reveal: true, shuffleIfAny: true, prompt: '덱으로 되돌릴 포켓몬을 5장까지 고르세요.' }), ['draw', { n: 3 }]]) },
   '세레나': { can: (c, s, self) => (handOthers(c, s, self) >= 1 || vBenchOf(c, other(s)).length ? null : '트래쉬할 패도, 끌어낼 상대 벤치의 포켓몬 V 도 없습니다.'),
     run: (c, f) => then(c, f, [['serena', {}]]) },
+  // ── 후딘 · 메가루카리오Z ex (2026-12) ──
+  '포켓패드': { can: needDeck, run: (c, f) => then(c, f, [search('deck', { kind: 'pokemon', noRule: true }, 1, 'hand', { reveal: true, prompt: '룰을 가진 포켓몬이 아닌 포켓몬을 고르세요.' })]) },
+  '원더패치': { can: (c, s) => (!discardHas(c, s, { kind: 'energy', basicEnergy: true, etype: 'P' }) ? '트래쉬에 기본 초 에너지가 없습니다.'
+    : c.s.players[s].bench.some((b) => slotData(c, b).pokemon?.type === 'P') ? null : '벤치에 초 타입 포켓몬이 없습니다.'),
+    run: (c, f) => then(c, f, [['wondrousPatch', {}]]) },
+  '성스러운분말': { can: (c, s) => (discardHas(c, s, POKEMON) ? null : '트래쉬에 포켓몬이 없습니다.'),
+    run: (c, f) => then(c, f, [search('discard', POKEMON, 5, 'deck', { min: 1, reveal: true, shuffleIfAny: true, prompt: '덱으로 되돌릴 포켓몬을 5장까지 고르세요.' })]) },
+  '스페셜 레드카드': { can: (c, s) => (prizesLeft(c.s, other(s)) <= 3 ? null : '상대의 남은 사이드가 3장 이하일 때만 쓸 수 있습니다.'),
+    run: (c, f) => {
+      const o = other(f.player);
+      const hand = [...c.s.players[o].hand];
+      shuffleInPlace(c.s.rng, hand);
+      for (const iid of hand) moveCard(c, iid, { zone: 'deck', player: o, position: 'bottom' });
+      drawN(c, o, 3);
+      done(c, f);
+    } },
+  '웅의 스카우트': { can: needDeck, run: (c, f) => then(c, f, [['hopScout', {}]]) },
+  '로켓단의 람다': { can: needDeck, run: (c, f) => then(c, f, [search('deck', { kind: 'trainer' }, 1, 'hand', { reveal: true, prompt: '트레이너스를 1장 고르세요.' })]) },
+  '지프': { can: (c, s) => (!discardHas(c, s, { kind: 'energy', basicEnergy: true, etype: 'M' }) ? '트래쉬에 기본 강철 에너지가 없습니다.'
+    : slotsOf(c.s, s).some((sl) => slotData(c, sl).pokemon?.type === 'M') ? null : '강철 타입 포켓몬이 없습니다.'),
+    run: (c, f) => then(c, f, [['philippe', {}]]) },
+  '민진의 헤아림': { can: (c, s) => (slotsOf(c.s, s).some((sl) => slotData(c, sl).pokemon?.rule === 'mega' && sl.damage > 0) ? null : '데미지를 받은 메가진화 ex 가 없습니다.'),
+    run: (c, f) => then(c, f, [['wallyCompassion', {}]]) },
+  '툴스크래퍼': { can: (c) => (fieldTools(c).length ? null : '필드에 포켓몬의 도구가 없습니다.'), run: (c, f) => then(c, f, [['toolScrapper', {}]]) },
+  '코르니의 진심': { run: (c, f) => { c.s.players[f.player].effects.push({ kind: 'korrina', until: c.s.turnNumber }); done(c, f); } },
   '모란': { can: (c, s) => (peonyTargets(c, s).length ? null : '패로 되돌릴 기본 포켓몬이 없습니다 (필드에 포켓몬이 2마리 이상 있어야 합니다).'),
     run: (c, f) => then(c, f, [['peony', {}]]) },
 };
 
 /** 상대 벤치의 「포켓몬 V」 (V·VMAX·VSTAR) */
+const fieldTools = (ctx: Ctx) => ([0, 1] as Seat[]).flatMap((seat) => slotsOf(ctx.s, seat)).map((sl) => toolOf(ctx, sl)).filter((t): t is string => !!t);
+/** 원더패치: 트래쉬의 기본 초 에너지 1장 → 벤치의 초 타입 포켓몬 */
+FRAMES.wondrousPatch = (ctx, f) => {
+  const p = ctx.s.players[f.player];
+  if (f.step === 0) {
+    const ens = cardsMatching(ctx, p.discard, { kind: 'energy', basicEnergy: true, etype: 'P' });
+    return ask(ctx, f, 1, f.player, 'pickCards', ens.slice(0, 1), 1, 1, '붙일 기본 초 에너지', { cards: cardsOf(ctx, ens.slice(0, 1)) });
+  }
+  if (f.step === 1) {
+    f.data.energy = f.picks![0];
+    return ask(ctx, f, 2, f.player, 'pickSlot', p.bench.filter((b) => slotData(ctx, b).pokemon?.type === 'P').map((b) => b.sid), 1, 1, '기본 초 에너지를 붙일 벤치의 초 타입 포켓몬');
+  }
+  moveCard(ctx, String(f.data.energy), { zone: 'attach', sid: f.picks![0] });
+  done(ctx, f);
+};
+/** 웅의 스카우트: 기본 포켓몬 2장까지 또는 진화 포켓몬 1장 */
+FRAMES.hopScout = (ctx, f) => {
+  if (f.step === 0) return ask(ctx, f, 1, f.player, 'pickOption', ['basic', 'evo'], 1, 1, '웅의 스카우트: 무엇을 가져올까요?', { labels: { basic: '기본 포켓몬 2장까지', evo: '진화 포켓몬 1장' } });
+  if (f.picks?.[0] === 'evo') return then(ctx, f, [search('deck', { kind: 'pokemon', evolution: true }, 1, 'hand', { reveal: true, prompt: '진화 포켓몬을 1장 고르세요.' })]);
+  then(ctx, f, [search('deck', BASIC, 2, 'hand', { reveal: true, prompt: '기본 포켓몬을 2장까지 고르세요.' })]);
+};
+/** 지프: 강철 포켓몬 1마리에 트래쉬의 기본 강철 에너지 2장까지 */
+FRAMES.philippe = (ctx, f) => {
+  if (f.step === 0) return ask(ctx, f, 1, f.player, 'pickSlot', slotsOf(ctx.s, f.player).filter((sl) => slotData(ctx, sl).pokemon?.type === 'M').map((sl) => sl.sid), 1, 1, '기본 강철 에너지를 붙일 강철 타입 포켓몬');
+  then(ctx, f, [search('discard', { kind: 'energy', basicEnergy: true, etype: 'M' }, 2, 'attachTo', { attachTo: f.picks![0], prompt: '붙일 기본 강철 에너지를 2장까지 고르세요.' })]);
+};
+/** 민진의 헤아림: 메가진화 ex 1마리 HP 모두 회복, 그 포켓몬의 에너지를 모두 패로 */
+FRAMES.wallyCompassion = (ctx, f) => {
+  if (f.step === 0) return ask(ctx, f, 1, f.player, 'pickSlot', slotsOf(ctx.s, f.player).filter((sl) => slotData(ctx, sl).pokemon?.rule === 'mega' && sl.damage > 0).map((sl) => sl.sid), 1, 1, 'HP 를 모두 회복할 메가진화 ex');
+  const t = findSlot(ctx.s, f.picks![0])?.slot;
+  if (t) {
+    heal(ctx, t, t.damage);
+    for (const e of energiesOf(ctx, t)) moveCard(ctx, e, { zone: 'hand', player: f.player });
+  }
+  done(ctx, f);
+};
+/** 툴스크래퍼: 필드의 포켓몬의 도구를 2장까지 트래쉬 */
+FRAMES.toolScrapper = (ctx, f) => {
+  const tools = fieldTools(ctx);
+  if (f.step === 0) return ask(ctx, f, 1, f.player, 'pickCards', tools, 1, Math.min(2, tools.length), '트래쉬할 포켓몬의 도구를 2장까지 고르세요.', { cards: cardsOf(ctx, tools) });
+  for (const t of f.picks ?? []) moveCard(ctx, t, { zone: 'discard', player: ctx.s.cards[t].owner });
+  done(ctx, f);
+};
+/** 메탕구 메탈 메이커: 덱 위 4장 중 기본 강철 에너지를 원하는 만큼 붙이고, 나머지는 덱 아래로 */
+FRAMES.metalMaker = (ctx, f) => {
+  const p = ctx.s.players[f.player];
+  if (f.step === 0) {
+    f.data.top = p.deck.slice(0, 4);
+    return seq(ctx, f, 1, [search('deck', { kind: 'energy', basicEnergy: true, etype: 'M' }, 4, 'attach', { look: 4, shuffle: false, prompt: '덱 위 4장 중 붙일 기본 강철 에너지를 고르세요.' })]);
+  }
+  for (const iid of f.data.top as string[]) if (p.deck.includes(iid)) moveCard(ctx, iid, { zone: 'deck', player: f.player, position: 'bottom' });
+  done(ctx, f);
+};
+/** 이 포켓몬과 붙어 있는 모든 카드를 덱으로 되돌리고 섞는다 (배틀 포켓몬이었으면 새 배틀 포켓몬) */
+function shuffleSelfIn(ctx: Ctx, f: Frame) {
+  const sl = slotOfFrame(ctx, f);
+  if (sl) {
+    for (const x of [...sl.attached, ...sl.stack]) moveCard(ctx, x, { zone: 'deck', player: f.player, position: 'top' });
+    shuffleDeck(ctx, f.player);
+  }
+  done(ctx, f);
+  if (!ctx.s.players[f.player].active) ctx.s.stack.push({ id: `f${ctx.s.nextId++}`, kind: 'promote', step: 0, player: f.player, data: {} });
+}
+/** 상대 배틀 포켓몬을 벤치와 교체 (상대가 고름) */
+FRAMES.oppSwitch = (ctx, f) => {
+  const o = other(f.player);
+  const p = ctx.s.players[o];
+  if (f.step === 0) {
+    if (!p.bench.length || !p.active) return done(ctx, f);
+    return ask(ctx, f, 1, o, 'pickSlot', p.bench.map((b) => b.sid), 1, 1, '배틀 포켓몬과 바꿀 벤치 포켓몬을 고르세요.');
+  }
+  if (f.picks?.length) switchActive(ctx, o, f.picks[0]);
+  done(ctx, f);
+};
+
 function vBenchOf(ctx: Ctx, seat: Seat): string[] {
   return ctx.s.players[seat].bench.filter((b) => { const r = slotData(ctx, b).pokemon?.rule; return !b.faceDown && (r === 'V' || r === 'VMAX' || r === 'VSTAR'); }).map((b) => b.sid);
 }
@@ -744,8 +844,11 @@ export function evolveFrom(ctx: Ctx, seat: Seat, cardIid: string, sid: string, f
   if (!abilityActive(ctx, slot)) return;
   if (ab === 'れんごくしはい' && ctx.s.players[seat].deck.length) pushTrigger(ctx, seat, 'infernalReign', sid, '리자몽 ex 특성: 덱에서 기본 에너지를 3장까지 붙일까요?');
   if (ab === 'ほうせきさがし' && hasTera(ctx, seat) && ctx.s.players[seat].deck.length) pushTrigger(ctx, seat, 'jewelSeeker', sid, '야부엉 특성: 덱에서 트레이너스를 2장까지 가져올까요?');
+  if (ab === 'サイコドロー' && fromHand && ctx.s.players[seat].deck.length) pushTrigger(ctx, seat, 'psychicDraw', sid, `${slotName(ctx, slot)} 특성: 덱을 ${psychicDrawN(ctx, slot)}장 뽑을까요?`);
   if (ab === '다크시그널' && fromHand && ctx.s.players[other(seat)].bench.length) pushTrigger(ctx, seat, 'darkSignal', sid, '블래키 VMAX 특성: 상대 벤치 포켓몬을 배틀 포켓몬과 교체할까요?');
 }
+/** 사이코드로: 윤겔라 2장, 후딘 3장 */
+const psychicDrawN = (ctx: Ctx, slot: PokemonSlot) => (slotData(ctx, slot).pokemon?.stage === 2 ? 3 : 2);
 function pushTrigger(ctx: Ctx, seat: Seat, kind: string, sid: string, prompt: string) {
   ctx.s.stack.push({ id: `f${ctx.s.nextId++}`, kind: 'trigger', step: 0, player: seat, data: { effect: kind, sid, prompt } });
 }
@@ -761,6 +864,8 @@ FRAMES.trigger = (ctx, f) => {
     case 'flyingEntry': return then(ctx, f, [['flyingEntry', {}]]);
     case 'rapidVernier': return then(ctx, f, [['rapidVernier', { sid: f.data.sid }]]);
     case 'darkSignal': return then(ctx, f, [['gust', {}]]);
+    case 'psychicDraw': { const sl = findSlot(ctx.s, String(f.data.sid)); if (sl) drawN(ctx, f.player, psychicDrawN(ctx, sl.slot)); return done(ctx, f); }
+    case 'snowSink': if (ctx.s.stadium) { moveCard(ctx, ctx.s.stadium, { zone: 'discard', player: ctx.s.cards[ctx.s.stadium].owner }); updateBench(ctx); } return done(ctx, f);
     case 'luminousSign': return then(ctx, f, [search('deck', SUPPORTER, 1, 'hand', { reveal: true, prompt: '패로 가져올 서포트를 고르세요.' })]);
   }
   done(ctx, f);
@@ -776,13 +881,14 @@ export function onBenched(ctx: Ctx, seat: Seat, sid: string) {
     else note(ctx, '루차불 특성 [플라잉엔트리]: 상대 벤치에 포켓몬이 없어 쓸 수 없습니다.');
   }
   if (ab === '루미너스사인' && ctx.s.players[seat].deck.length) pushTrigger(ctx, seat, 'luminousSign', sid, '네오라이트 V 특성: 덱에서 서포트를 1장 가져올까요?');
+  if (ab === 'ゆきにしずめる' && ctx.s.stadium) pushTrigger(ctx, seat, 'snowSink', sid, `파오젠 특성: 스타디움(${nameOf(ctx, ctx.s.stadium)})을 트래쉬할까요?`);
   if (ab === 'ラピッドバーニア' && ctx.s.players[seat].active) pushTrigger(ctx, seat, 'rapidVernier', sid, '무쇠잎새 ex 특성: 배틀 포켓몬과 바꾸고 벤치의 에너지를 옮길까요?');
 }
 
 FRAMES.flyingEntry = (ctx, f) => {
   const opp = ctx.s.players[other(f.player)];
   if (f.step === 0) return ask(ctx, f, 1, f.player, 'pickSlot', opp.bench.map((b) => b.sid), Math.min(2, opp.bench.length), 2, '데미지 카운터를 1개씩 올릴 상대 벤치 포켓몬 2마리');
-  for (const sid of f.picks ?? []) { const t = findSlot(ctx.s, sid); if (t) putCounters(ctx, t.slot, 1); }
+  for (const sid of f.picks ?? []) { const t = findSlot(ctx.s, sid); if (t) putCounters(ctx, t.slot, 1, f.player); }
   done(ctx, f);
 };
 
@@ -860,6 +966,11 @@ export const ABILITIES: Record<string, AbilityDef> = {
     run: (c, f) => then(c, f, [search('deck', { kind: 'energy', etype: 'P' }, 1, 'attach', { prompt: '내 포켓몬에게 붙일 초 에너지를 고르세요 (쓰면 차례가 끝남).' })]) },
   '리파인': { once: 'pokemon', can: (c, s) => (c.s.players[s].hand.length ? needDeck(c, s) : '트래쉬할 패가 없습니다.'),
     run: (c, f) => then(c, f, [['discardHand', { n: 1 }], ['draw', { n: 2 }]]) },
+  'テレポーター': { once: 'pokemon', can: (c, s, slot) => (c.s.players[s].active !== slot ? '배틀 포켓몬일 때만 쓸 수 있습니다.' : null), run: (c, f) => shuffleSelfIn(c, f) },
+  'にげあしドロー': { once: 'pokemon', can: needDeck, run: (c, f) => { drawN(c, f.player, 3); shuffleSelfIn(c, f); } },
+  'メタルメーカー': { once: 'pokemon', can: needDeck, run: (c, f) => then(c, f, [['metalMaker', {}]]) },
+  '파동 시커': { once: 'pokemon', can: (c, s, slot) => (c.s.players[s].active !== slot ? '배틀 포켓몬일 때만 쓸 수 있습니다.' : needDeck(c, s)),
+    run: (c, f) => then(c, f, [search('deck', SUPPORTER, 1, 'hand', { reveal: true, prompt: '패로 가져올 서포트를 고르세요.' })]) },
   '아르카나 샤인': { once: 'pokemon', can: needDeck, run: (c, f) => then(c, f, [['arcanaShine', {}]]) },
 };
 
@@ -909,7 +1020,7 @@ FRAMES.cursedBomb = (ctx, f) => {
   const n = slotData(ctx, self).pokemon?.stage === 2 ? 13 : 5;
   if (f.step === 0) return ask(ctx, f, 1, f.player, 'pickSlot', slotsOf(ctx.s, other(f.player)).map((s) => s.sid), 1, 1, `데미지 카운터 ${n}개를 올릴 상대 포켓몬`);
   const t = findSlot(ctx.s, f.picks![0]);
-  if (t) putCounters(ctx, t.slot, n);
+  if (t) putCounters(ctx, t.slot, n, f.player);
   // 이 포켓몬은 기절 (기절 처리는 뒤의 기절 확인에서)
   self.damage = Math.max(self.damage, maxHp(ctx, self));
   note(ctx, `${slotName(ctx, self)}: 커스드밤으로 기절`);
@@ -936,7 +1047,7 @@ FRAMES.adrenaBrain = (ctx, f) => {
   }
   if (f.step === 2) {
     f.data.n = Number(f.picks![0]);
-    return ask(ctx, f, 3, f.player, 'pickSlot', slotsOf(ctx.s, other(f.player)).map((s) => s.sid), 1, 1, '데미지 카운터를 올릴 상대 포켓몬');
+    return ask(ctx, f, 3, f.player, 'pickSlot', counterTargets(ctx, f.player), 1, 1, '데미지 카운터를 올릴 상대 포켓몬');
   }
   const src = findSlot(ctx.s, String(f.data.from))?.slot;
   const dst = findSlot(ctx.s, f.picks![0])?.slot;
@@ -970,6 +1081,8 @@ FRAMES.psychicEmbrace = (ctx, f) => {
 
 /** 기술 처리기: f.data = { sid(공격 포켓몬), base(기본 데미지), attackJa } — 기본: 상대 배틀 포켓몬에게 base */
 export type AttackDef = { can?: (ctx: Ctx, seat: Seat, slot: PokemonSlot) => string | null; run: Handler };
+/** 데미지 카운터를 올릴 수 있는 상대 포켓몬 (배틀 콜로세움이면 배틀 포켓몬만) */
+const counterTargets = (ctx: Ctx, seat: Seat) => slotsOf(ctx.s, other(seat)).filter((sl) => !colosseumBlocks(ctx, sl, seat)).map((sl) => sl.sid);
 const atkSlot = (ctx: Ctx, f: Frame) => findSlot(ctx.s, String(f.data.sid))?.slot ?? null;
 const oppActive = (ctx: Ctx, f: Frame) => ctx.s.players[other(f.player)].active;
 /** 상대 배틀 포켓몬에게 데미지 */
@@ -1090,7 +1203,7 @@ export const ATTACKS: Record<string, AttackDef> = {
   'サイコトリップ': { run: (c, f) => { hit(c, f, base(f)); const t = oppActive(c, f); if (t) setRot(c, t, 'confused'); done(c, f); } },
   'ファントムダイブ': { run: (c, f) => {
     if (f.step === 0) { hit(c, f, base(f)); f.data.left = 6; f.step = 1; }
-    if (f.step === 2 && f.picks?.length) { const t = findSlot(c.s, f.picks[0]); if (t) putCounters(c, t.slot, 1); f.data.left = Number(f.data.left) - 1; }
+    if (f.step === 2 && f.picks?.length) { const t = findSlot(c.s, f.picks[0]); if (t) putCounters(c, t.slot, 1, f.player); f.data.left = Number(f.data.left) - 1; }
     const bench = c.s.players[other(f.player)].bench;
     if (Number(f.data.left) <= 0 || !bench.length) return done(c, f);
     return ask(c, f, 2, f.player, 'pickSlot', bench.map((b) => b.sid), 1, 1, `데미지 카운터를 올릴 상대 벤치 포켓몬 (남은 ${f.data.left}개)`);
@@ -1209,13 +1322,54 @@ export const ATTACKS: Record<string, AttackDef> = {
     if (t && a) { t.effects.push({ kind: 'lockAttack', until: c.s.turnNumber + 1, name: a.name || a.nameJa }); note(c, `${slotName(c, t)}: 다음 차례에 [${a.name || a.nameJa}] 사용 불가`); }
     done(c, f);
   } },
+  // ── 후딘 · 메가루카리오Z ex (2026-12) ──
+  'テレポートアタック': { run: (c, f) => { hit(c, f, base(f)); then(c, f, [['switchOwn', {}]]); } },
+  'いれかわる': { run: (c, f) => then(c, f, [['switchOwn', {}]]) },
+  'ハンドパワー': { run: (c, f) => { const t = oppActive(c, f); if (t) putCounters(c, t, 2 * c.s.players[f.player].hand.length, f.player); done(c, f); } },
+  'ぎゃっきょうテール': { run: (c, f) => {
+    const n = slotsOf(c.s, other(f.player)).filter((sl) => { const r = slotData(c, sl).pokemon?.rule; return r === 'ex' || r === 'mega'; }).length;
+    hit(c, f, 60 * n);
+    done(c, f);
+  } },
+  'ドリルブレイク': { run: (c, f) => { const a = atkSlot(c, f); const t = oppActive(c, f); if (a && t) dealAttackDamage(c, f.player, a, t, base(f), true, { ignoreEffects: true }); done(c, f); } },
+  'はねかえす': { run: (c, f) => { hit(c, f, base(f)); then(c, f, [['oppSwitch', {}]]); } },
+  'メタリックハンマー': { run: (c, f) => {
+    const a = atkSlot(c, f);
+    const ms = a ? energiesOf(c, a).filter((e) => dataOf(c, e).energy?.basic && dataOf(c, e).energy?.type === 'M') : [];
+    if (f.step === 0 && ms.length >= 3) return seq(c, f, 1, [['yesno', { prompt: '강철 에너지 3개를 트래쉬하고 150 데미지를 추가할까요?', save: 'answer' }]]);
+    const extra = f.data.answer === 'yes' && ms.length >= 3;
+    if (extra) for (const e of ms.slice(0, 3)) moveCard(c, e, { zone: 'discard', player: f.player });
+    hit(c, f, base(f) + (extra ? 150 : 0));
+    done(c, f);
+  } },
+  'ほりくずす': { run: (c, f) => {
+    hit(c, f, base(f));
+    const o = other(f.player);
+    for (const iid of c.s.players[o].deck.slice(0, 2)) moveCard(c, iid, { zone: 'discard', player: o });
+    done(c, f);
+  } },
+  'マキシマムドリル': { run: (c, f) => { const a = atkSlot(c, f); hit(c, f, base(f) + (a && provided(c, a).length >= 5 ? 130 : 0)); done(c, f); } },
+  'アイシクルループ': { run: (c, f) => {
+    const a = atkSlot(c, f);
+    if (f.step === 0) {
+      hit(c, f, base(f));
+      const ens = a ? energiesOf(c, a) : [];
+      if (!ens.length) return done(c, f);
+      return ask(c, f, 1, f.player, 'pickCards', ens, 1, 1, '패로 되돌릴 에너지를 고르세요.', { cards: cardsOf(c, ens) });
+    }
+    if (f.picks?.length) moveCard(c, f.picks[0], { zone: 'hand', player: f.player });
+    done(c, f);
+  } },
+  'なかまをよぶ': { can: (c, s) => needDeck(c, s) ?? (benchRoom(c, s) > 0 ? null : '벤치가 가득 찼습니다.'), run: (c, f) => then(c, f, [search('deck', BASIC, 2, 'bench', { prompt: '벤치에 낼 기본 포켓몬을 2장까지' })]) },
+  '전광석화': { run: (c, f) => { hit(c, f, base(f) + (flip(c, f.player, '전광석화') ? 20 : 0)); done(c, f); } },
+  '댄싱피스트': { run: (c, f) => { const t = oppActive(c, f); const r = t ? slotData(c, t).pokemon?.rule : null; hit(c, f, base(f) + (r === 'ex' || r === 'mega' ? 120 : 0)); done(c, f); } },
   '텔레포트 브레이크': { run: (c, f) => { hit(c, f, base(f)); then(c, f, [['switchOwn', {}]]); } },
   '문라이트 리버스': { run: (c, f) => {
     const mine = slotsOf(c.s, f.player).filter((sl) => sl.damage >= 10);
     const n = mine.reduce((acc, sl) => acc + Math.min(2, Math.floor(sl.damage / 10)), 0);
     if (f.step === 0) {
       if (!n) { note(c, '옮길 데미지 카운터가 없습니다.'); return done(c, f); }
-      return ask(c, f, 1, f.player, 'pickSlot', slotsOf(c.s, other(f.player)).map((sl) => sl.sid), 1, 1, `내 포켓몬의 데미지 카운터 ${n}개를 옮겨 올릴 상대 포켓몬`);
+      return ask(c, f, 1, f.player, 'pickSlot', counterTargets(c, f.player), 1, 1, `내 포켓몬의 데미지 카운터 ${n}개를 옮겨 올릴 상대 포켓몬`);
     }
     const t = findSlot(c.s, f.picks![0])?.slot;
     if (t) {
@@ -1243,8 +1397,8 @@ export const ATTACKS: Record<string, AttackDef> = {
 /** 데미지 카운터 n개를 상대 포켓몬에게 원하는 대로 (하나씩 고름) — data { n } */
 FRAMES.placeCounters = (ctx, f) => {
   if (f.step === 0) { f.data.left = Number(f.data.n); f.step = 1; }
-  if (f.step === 2 && f.picks?.length) { const t = findSlot(ctx.s, f.picks[0]); if (t) putCounters(ctx, t.slot, 1); f.data.left = Number(f.data.left) - 1; }
-  const opts = slotsOf(ctx.s, other(f.player)).map((s) => s.sid);
+  if (f.step === 2 && f.picks?.length) { const t = findSlot(ctx.s, f.picks[0]); if (t) putCounters(ctx, t.slot, 1, f.player); f.data.left = Number(f.data.left) - 1; }
+  const opts = counterTargets(ctx, f.player);
   if (Number(f.data.left) <= 0 || !opts.length) return done(ctx, f);
   return ask(ctx, f, 2, f.player, 'pickSlot', opts, 1, 1, `데미지 카운터를 올릴 상대 포켓몬 (남은 ${f.data.left}개)`);
 };
@@ -1252,7 +1406,9 @@ FRAMES.placeCounters = (ctx, f) => {
 // 효과 없는 기술 (기본 데미지만)
 for (const n of ['ひだね', 'ひをはく', 'かぜおこし', 'つばさでうつ', 'つぶやく', 'おにび', 'たいあたり', 'パワージェム', 'ちょっとうらむ', 'かみつく', 'リューズヘッド',
   'ジェットヘッド', 'スキップ', 'クォーツシャイン', 'スピードウイング', 'ずつき', 'サイコショット', 'ビンタ', 'アームプレス', 'マグネブラスト',
-  '물기', '날카로운날개', '어둠엄니', '정권찌르기', '다이아크', '회전어택', '물뿌리기', '할퀴기', '루나블라스트']) ATTACKS[n] = plain;
+  '물기', '날카로운날개', '어둠엄니', '정권찌르기', '다이아크', '회전어택', '물뿌리기', '할퀴기', '루나블라스트',
+  'ビーム', 'ちょうねんりき', 'ぶつかる', 'ランドクラッシュ', 'けとばす', 'ツメをたてる']) ATTACKS[n] = plain;
+ATTACKS['アイアンタックル'] = ATTACKS['とつげき'];
 
 export const TM_ATTACK = { name: '에볼루션', nameJa: 'TM_EVOLUTION', cost: ['C'] as EType[], damage: 0, op: '' as const, text: '자신의 벤치 포켓몬을 2마리까지 골라, 각각 덱에서 그 포켓몬으로부터 진화하는 카드를 찾아 진화시킨다.' };
 
@@ -1320,10 +1476,11 @@ FRAMES.promote = (ctx, f) => {
 
 const PASSIVE = new Set(['スカイライン', 'いたずらロック', 'ダイヤコート', 'フェアリーゾーン', 'ふくがん', 'みがる', 'ろうれんのわざ', 'がんばりハート', 'エースキャンセラー',
   'ブーストしんか', 'にじいろDNA', 'ほうせきさがし', 'れんごくしはい', 'フライングエントリー', 'ラピッドバーニア',
+  'サイコドロー', 'はなのカーテン', 'ゆきにしずめる',
   '벤치배리어', '파도의 베일', '로스트 프로바이드', '와일드스타일', '다크시그널', '루미너스사인']);
-const TOOLS = new Set(['반짝이는 결정', '풍선', '오기머리띠', '용기의부적', '학습장치', '부스트에너지 미래', '기술머신 에볼루션', '하늘의 봉인석']);
-const STADIUMS = new Set(['제로의 대공동', '재밍타워', '그래비티 마운틴', '보울마을', '악의 탑', '정상으로 가는 눈길', '무너진 스타디움', '신오신전']);
-const SPECIAL_ENERGY = new Set(['제트 에너지', '네오 어퍼 에너지', '루미너스 에너지', '일격 에너지', '캡쳐 에너지']);
+const TOOLS = new Set(['반짝이는 결정', '풍선', '오기머리띠', '용기의부적', '학습장치', '부스트에너지 미래', '기술머신 에볼루션', '하늘의 봉인석', '히어로 망토', '릴리에의 진주']);
+const STADIUMS = new Set(['제로의 대공동', '재밍타워', '그래비티 마운틴', '보울마을', '악의 탑', '정상으로 가는 눈길', '무너진 스타디움', '신오신전', '배틀 콜로세움']);
+const SPECIAL_ENERGY = new Set(['제트 에너지', '네오 어퍼 에너지', '루미너스 에너지', '일격 에너지', '캡쳐 에너지', '텔레패스 초 에너지', '리치 에너지']);
 
 /** 카드 효과가 자동화되었는가 (화면에 "수동" 표시용, 데이터 테스트에서 전부 true 인지 검사) */
 export function isAutomated(d: CardData): boolean {

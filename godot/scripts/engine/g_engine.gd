@@ -273,6 +273,9 @@ static func _frame_koCheck(ctx: Dictionary, f: Dictionary) -> void:
 				# 이 기술로 상대 배틀 포켓몬을 기절시켰을 때의 추가 사이드 (무쇠손 ex, 브라이어)
 				if by_attack:
 					n += s.attackCtx.extraPrizes
+				# 릴리에의 진주: 릴리에의 포켓몬이 상대 기술의 데미지로 기절하면 사이드 1장 적게
+				if by_attack and GCore.toolName(ctx, slot) == "릴리에의 진주" and str(d.name).begins_with("릴리에의"):
+					n -= 1
 				# 하늘의 봉인석 [스타오더]: 기본 포켓몬 V 의 기술로 VSTAR·VMAX 를 기절시키면 +1
 				if by_attack and not s.inCheckup and GCore.playerHasEffect(s, s.attackCtx.seat, "starOrder") 						and d.has("pokemon") and (d.pokemon.get("rule") == "VSTAR" or d.pokemon.get("rule") == "VMAX"):
 					var atk_f = GCore.findSlot(s, str(s.attackCtx.sid))
@@ -810,6 +813,11 @@ static func playCard(ctx: Dictionary, seat: int, iid: String, target) -> void:
 			if t != null and not t.active:
 				GCore.switchActive(ctx, seat, t.slot.sid)
 				GCore.note(ctx, "제트 에너지: 배틀 포켓몬과 교체")
+		if d.name == "리치 에너지" and not GCore.specialEnergyOff(ctx):
+			GCore.drawN(ctx, seat, 4)
+		var tp = GCore.findSlot(s, target)
+		if d.name == "텔레패스 초 에너지" and not GCore.specialEnergyOff(ctx) and tp != null and GCore.slotData(ctx, tp.slot).pokemon.type == "P" and p.deck.size() > 0 and p.bench.size() < p.benchMax:
+			_push(s, "search", seat, { "from": "deck", "filter": { "kind": "pokemon", "stage": 0, "ptype": "P" }, "max": 2, "to": "bench", "prompt": "텔레패스 초 에너지: 벤치에 낼 초 타입 기본 포켓몬을 2장까지 고르세요.", "src": "특수 에너지 [텔레패스 초 에너지]" })
 		if d.name == "캡쳐 에너지" and not GCore.specialEnergyOff(ctx) and p.deck.size() > 0 and p.bench.size() < p.benchMax:
 			_push(s, "search", seat, { "from": "deck", "filter": { "kind": "pokemon", "stage": 0 }, "max": 1, "to": "bench", "prompt": "캡쳐 에너지: 벤치에 낼 기본 포켓몬을 고르세요.", "src": "특수 에너지 [캡쳐 에너지]" })
 		return
