@@ -22,9 +22,12 @@ var smart := { "gust": true, "attach": true, "order": true, "line": true, "deck"
 var tac := true             # 이번 차례 수읽기 (GTactics): 이기는 순서는 바로 두고, 프라이즈를 얻는 순서는 후보에 넣음
 var win_ms := 400           # 이기는 순서를 찾는 시간 상한
 var gain_ms := 300          # 프라이즈를 얻는 순서를 찾는 시간 상한
+# 한 차례 생각 시간 (budget_ms > 0 일 때만). 한 수는 짧아도 한 차례에 20수 넘게 두면 20초를 넘겨서
+var turn_soft_ms := 3000    # 넘으면 차례 중간 수(카드 내기·고르기)는 보통 AI 로 바로, 공격·후퇴·차례 끝만 생각
+var turn_hard_ms := 8000    # 넘으면 이번 차례 나머지는 모두 보통 AI 로 바로
 var tactics: GTactics
 var _base_st := _new_st()
-var _turn := { "turn": -1, "n": 0 }
+var _turn := { "turn": -1, "n": 0, "usec": 0 }
 var last := {}              # 확인용: 마지막으로 비교한 후보·점수
 var stats := { "decisions": 0, "searched": 0, "sims": 0, "usec": 0, "maxUsec": 0, "timeouts": 0 }
 
@@ -52,6 +55,20 @@ static func _new_st(sm := {}) -> Dictionary:
 
 ## 실제 상태 state 에서 seat 가 둘 입력 (ClientInput) 또는 null. rng: 봇 난수 상태 (바뀜)
 func decide(state: Dictionary, seat: int, rng: Array):
+	if _turn.turn != state.turnNumber:
+		_turn.turn = state.turnNumber
+		_turn.n = 0
+		_turn.usec = 0
+	var t := Time.get_ticks_usec()
+	var out = _decide(state, seat, rng)
+	_turn.usec += Time.get_ticks_usec() - t
+	return out
+
+## 이번 차례에 생각한 시간이 ms 를 넘었는가 (시간 제한 없음이면 false)
+func _over(ms: int) -> bool:
+	return budget_ms > 0 and _turn.usec > ms * 1000
+
+func _decide(state: Dictionary, seat: int, rng: Array):
 	var t0 := Time.get_ticks_usec()
 	stats.decisions += 1
 	if tac:
@@ -59,7 +76,7 @@ func decide(state: Dictionary, seat: int, rng: Array):
 		var nx = tactics.follow(state, seat)
 		if nx != null:
 			return nx
-		if _actor(state) == seat and not state.requests.any(func(r): return r.get("options") != null):
+		if _actor(state) == seat and not state.requests.any(func(r): return r.get("options") != null) and not _over(turn_soft_ms):
 			nx = tactics.find_win(state, seat, rng, win_ms)
 			if nx != null:
 				return nx
@@ -68,13 +85,12 @@ func decide(state: Dictionary, seat: int, rng: Array):
 	var base = GBot._aiMove(bc, _base_st, view, rng.duplicate())
 	if base == null or state.phase != "playing":
 		return base
-	if _turn.turn != state.turnNumber:
-		_turn.turn = state.turnNumber
-		_turn.n = 0
 	_turn.n += 1
 	if _turn.n > 40:
 		return base   # 무한 반복 방지: 이번 차례는 보통 AI 에 맡김 (60번째에 턴 종료)
 	var req = GCore.find_first(view.requests, func(r): return r.player == seat and r.get("options") != null)
+	if _over(turn_hard_ms) or (_over(turn_soft_ms) and (req != null or not base.type in ["attack", "retreat", "endTurn"])):
+		return base   # 이번 차례 생각을 많이 했음 → 보통 AI 의 수 그대로
 	var cands: Array = _choice_cands(req, base, state, rng) if req != null else _move_cands(view, base, state)
 	if tac and req == null and base.type == "attack" and _kos(view, seat, int(base.index)):
 		# 상대 차례까지만 내다보면 "약한 포켓몬을 세워 두자"며 잡을 수 있는데 넘기는 수가 뽑힌다 → 넘기기는 후보에서 뺌
