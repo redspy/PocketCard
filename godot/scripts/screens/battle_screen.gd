@@ -390,7 +390,14 @@ func _place_side(p: Dictionary, side: String, seen: Dictionary) -> void:
 		node.set_meta("placed", true)
 		node.size = rect.size
 		node.power_spent = bool(p.get("vstarUsed", false))
+		var before: Dictionary = node.slot if s != null and str(node.sid) == str(s.sid) else {}
 		node.set_slot(s, bool(list[i][2]) and mode == "table")
+		# 데미지 없이 남은 HP 가 줄면 (용기의부적·재밍타워·그래비티 마운틴) 이유를 칸 옆에 잠깐 띄운다
+		var why := BSlot.hp_drop_reason(before, node.slot, BData.name_of(str(Net.view.stadium.code)) if Net.view.get("stadium") is Dictionary else "") if not before.is_empty() else ""
+		if why != "" and fx and fx.speed() > 0.0:
+			fx._tag(node, why, Color(1, 0.75, 0.35), 1.8)
+		elif why != "":
+			_toast(why)
 		if s != null and fx:
 			var pend := int(fx.pending_hp.get(str(s.sid), 0))
 			node.show_hp(clampi(node.real_left() + pend, 0, node.max_hp()) if pend != 0 else -1)

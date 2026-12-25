@@ -167,6 +167,27 @@ func _dot(t: String, d: float) -> Control:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
 
+## 데미지 없이 최대 HP 가 줄었을 때 그 이유 (old·new = 같은 sid 의 SlotView, stadium = 지금 스타디움 이름). 줄지 않았으면 ""
+static func hp_drop_reason(old: Dictionary, new: Dictionary, stadium: String) -> String:
+	if old.get("hp") == null or new.get("hp") == null or int(new.hp) >= int(old.hp):
+		return ""
+	var tool_of := func(s: Dictionary) -> String:
+		for a in (s.get("attached") if s.get("attached") is Array else []):
+			if BData.is_tool_card(str(a.code)):
+				return BData.name_of(str(a.code))
+		return ""
+	var top := func(s: Dictionary) -> String: return str(s.stack[(s.stack as Array).size() - 1].code) if s.get("stack") is Array and not (s.stack as Array).is_empty() else ""
+	var why := "최대 HP"
+	if tool_of.call(old) == "용기의부적" and tool_of.call(new) != "용기의부적":
+		why = "용기의부적이 떨어짐"
+	elif tool_of.call(old) == "용기의부적" and top.call(old) != top.call(new):
+		why = "진화: 용기의부적은 기본 포켓몬만"
+	elif stadium == "재밍타워":
+		why = "재밍타워: 도구 효과 없음"
+	elif stadium == "그래비티 마운틴":
+		why = "그래비티 마운틴: 2진화"
+	return "%s -%d" % [why, int(old.hp) - int(new.hp)]
+
 func max_hp() -> int:
 	return int(slot.hp) if slot.get("hp") != null else 0
 

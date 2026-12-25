@@ -23,6 +23,33 @@ static func run_layout() -> Array:
 	print("[ui-tests] 배치: %d가지 경우, 문제 %d개" % [n, fails.size()])
 	return fails
 
+## 데미지 없이 최대 HP 가 줄었을 때 보여 줄 이유
+static func run_hp_reason() -> Array:
+	var fails: Array = []
+	var code := func(nm: String) -> String:
+		BData.card("")
+		for c in BData._idx:
+			if BData.name_of(c) == nm:
+				return c
+		return ""
+	var charm := { "code": code.call("용기의부적") }
+	var ralts := { "code": code.call("랄토스") }
+	var kirlia := { "code": code.call("킬리아") }
+	var mk := func(top, hp: int, att: Array) -> Dictionary: return { "sid": "s1", "hp": hp, "damage": 0, "stack": [top], "attached": att }
+	var cases := [
+		[mk.call(ralts, 120, [charm]), mk.call(kirlia, 100, [charm]), "", "진화: 용기의부적은 기본 포켓몬만 -20"],
+		[mk.call(ralts, 120, [charm]), mk.call(ralts, 70, []), "", "용기의부적이 떨어짐 -50"],
+		[mk.call(ralts, 120, [charm]), mk.call(ralts, 70, [charm]), "재밍타워", "재밍타워: 도구 효과 없음 -50"],
+		[mk.call(kirlia, 330, []), mk.call(kirlia, 300, []), "그래비티 마운틴", "그래비티 마운틴: 2진화 -30"],
+		[mk.call(ralts, 70, []), mk.call(ralts, 120, [charm]), "", ""],
+	]
+	for c in cases:
+		var got := BSlot.hp_drop_reason(c[0], c[1], c[2])
+		if got != c[3]:
+			fails.append("HP 이유: '%s' ≠ '%s'" % [got, c[3]])
+	print("[ui-tests] HP 이유: %d가지, 문제 %d개" % [cases.size(), fails.size()])
+	return fails
+
 ## 전체 실행 (단계마다 여기에 추가). 실행 인자로 일부만: --ui-tests layout render play drag ...
 static func run_all(host: Node) -> Array:
 	var args := OS.get_cmdline_user_args()
@@ -50,6 +77,7 @@ static func run_all(host: Node) -> Array:
 		fails.append_array(await run_sizes(host))
 	if want.call("hints"):
 		fails.append_array(run_hint_units())
+		fails.append_array(run_hp_reason())
 		for m in ["table", "hand"]:
 			fails.append_array(await run_hints(host, m))
 	if want.call("fx"):
